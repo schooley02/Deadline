@@ -490,10 +490,12 @@ body.glance-strip .hud-collapse-button { display: none; }
 .scene-mountains {
     top: max(-44px, calc(var(--clm-hz, calc(100% - 76px)) - 280px));
     background-image: url("../Assets/scene/mountains.png");
-    background-size: 640px 240px;
-    /* The widest low valley (centre = column 270 of the 640px tile) always sits under the moon's centre (Jeremy 2026-11-07),
-       so more of the moon shows: tile right edge = moon centre + (640 - 270). --moon-right is in css/graveyard.css. */
-    background-position: right calc(var(--moon-right, 30px) + 29px - 370px) top 0;
+    background-size: 1280px 240px;
+    /* The low valley (centre = column 270 of the tile) always sits under the moon's centre (Jeremy 2026-11-07),
+       so more of the moon shows: tile right edge = moon centre + (tile width - 270). --moon-right is in css/graveyard.css.
+       2026-11-29 (mountains v3, Jeremy): the tile is 1280 wide (was 640), with ONE valley: at 640 the valley repeated 640px left of the
+       moon and left an empty gap behind the tree line on phones. It now repeats 1280px left of the moon (behind the church up to ~1700px wide). */
+    background-position: right calc(var(--moon-right, 30px) + 29px - 1010px) top 0;
 }
 
 .scene-treeline {

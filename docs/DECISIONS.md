@@ -4,6 +4,14 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-11-29 (mountains v3: detailed snow-capped massifs, PixelLab redraw, 1280-wide tile) -- Claude app session, Fable 5.2; Jeremy picked each step
+
+- **Asked:** "rework the mountains again ... they need more detail to match the rest of the artwork" (three reference pictures of faceted pixel-art ranges).
+- **Decided (sw v453):** option **C** (fewer, bigger massifs) over A / B; bigger snow caps; a peak in the gap behind the tree line on small devices; the **PixelLab redraw** over the code version ("I like 2"); the squared-off shoulder left of the col-770 massif eased into a slope.
+- **Tile 640 -> 1280:** the gap was the moon valley (tile col 270) repeating 640px left of the moon. One valley per 1280 px now. Kept: blue-violet night colour, cold moonlight (his references were warm pink; not asked for), valley under the moon, 240 px height, placement.
+- **Open:** on screens wider than ~1700px the valley repeats once beside the Gym (much less visible on tall screens); widen the tile again if it bothers him.
+- **Files:** docs/ART_STYLE.md "Mountains v3"; `Assets/scene/_source/mountains-v3/README.md`; `css/gameCanvas.css` `.scene-mountains`; `test/backdrop.test.js`.
+
 ## 2026-11-29 (lane art v3: narrow ruts, churchyard apron, roadside shoulder, hazed far field) -- Claude app session, Fable 5.2 then Opus 5.5; Jeremy picked each step
 
 - **Asked:** the lane "just abruptly ends into the church dirt artwork", the tire marks are too wide, and the depth should work better with the village ground so the village reads as further away from the zombie lane.

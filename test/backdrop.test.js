@@ -23,7 +23,7 @@ const block = (sel) => {
 
 const LAYERS = [
     // [selector, file, png width, png height, CSS background width, CSS background height]. The field strip (2026-11-26) is 640x78 art shown at 2x.
-    ['.scene-mountains', 'Assets/scene/mountains.png', 640, 240, 640, 240],
+    ['.scene-mountains', 'Assets/scene/mountains.png', 1280, 240, 1280, 240], // 1280 wide since mountains v3 (2026-11-29): one valley per tile
     ['.scene-treeline', 'Assets/scene/treeline.png', 404, 168, 404, 168],
     ['.scene-field', 'Assets/scene/village-field.png', 640, 78, 1280, 156],
 ];
@@ -54,7 +54,7 @@ describe('backdrop strips', () => {
     });
 
     test('the mountains\' widest valley (tile column 270) is lined up under the moon from the right edge', () => {
-        expect(block('.scene-mountains')).toContain('background-position: right calc(var(--moon-right, 30px) + 29px - 370px) top 0');
+        expect(block('.scene-mountains')).toContain('background-position: right calc(var(--moon-right, 30px) + 29px - 1010px) top 0'); // tile width 1280 - 270
         expect(block('.scene-treeline')).toContain('background-position: right calc(var(--moon-right, 30px) + 29px - 274px) top 0');
         expect(block('.scene-silhouettes')).toMatch(/left: 0;\s*width: 100%;/);
     });
