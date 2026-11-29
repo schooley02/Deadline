@@ -4,6 +4,13 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-11-29 (lane art v3: narrow ruts, churchyard apron, roadside shoulder, hazed far field) -- Claude app session, Fable 5.2 then Opus 5.5; Jeremy picked each step
+
+- **Asked:** the lane "just abruptly ends into the church dirt artwork", the tire marks are too wide, and the depth should work better with the village ground so the village reads as further away from the zombie lane.
+- **Decided (sw v452):** option **A** ruts (~half the old width: art rows 10-13 and 29-33 of 36) over C (medium); option **B** depth = a dark roadside-grass shoulder along the lane's far edge + the village field hazed lighter/cooler, over the shoulder alone; the ruts run on into the churchyard as tapering tongues with a broken grass edge (yard widened 280 -> 360 art px); the **code** version over the PixelLab redraw. Jeremy: the roadside line "is good", the join "looks good".
+- **Not done:** raising the village (strongest depth cue) -- phones have no headroom above the towers. Storm puddles are smaller (narrower ruts) and kept out of lane cols 40-299 (barricade + apron).
+- **Files / numbers:** docs/ART_STYLE.md "Lane art v3"; `Assets/scene/_source/lane-v3/README.md`. Lane tile offset 235 -> 234 (landscape), 118 -> 117 (strip) so the yard's pixels sit on the lane's.
+
 ## 2026-11-27 (a morning-card on-time Done does not secure today's momentum) -- Claude app session, Opus 5.5; Jeremy ("I forgot to log back in and said it was done the next morning ... the game logged that as an event that secured today's momentum ... I technically haven't done anything today"; picked option A, 2026-11-29)
 
 - **Bug:** every completion is recorded on the day it is tapped, so a priority task finished yesterday and reported on the next-morning card counted as today's `pri.q` and defended today.

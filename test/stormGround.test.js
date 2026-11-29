@@ -17,11 +17,11 @@ const css = read('css/climate.css');
 const sw = read('sw.js');
 
 describe('storm ground assets', () => {
-    test('the storm lane + churchyard match the dry ones: lane 640x36, yard 280x36 art (chunky pixels: drawn 2x in landscape, 1:1 on the strip; 2026-11-22)', () => {
+    test('the storm lane + churchyard match the dry ones: lane 640x36, yard 360x36 art (chunky pixels: drawn 2x in landscape, 1:1 on the strip; 2026-11-22, yard widened 2026-11-29)', () => {
         expect(pngSize('Assets/scene/storm-lane-2track.png')).toEqual({ w: 640, h: 36 });
-        expect(pngSize('Assets/scene/storm-lane-yard.png')).toEqual({ w: 280, h: 36 });
+        expect(pngSize('Assets/scene/storm-lane-yard.png')).toEqual({ w: 360, h: 36 });
         expect(pngSize('Assets/scene/lane-2track.png')).toEqual({ w: 640, h: 36 });
-        expect(pngSize('Assets/scene/lane-yard.png')).toEqual({ w: 280, h: 36 });
+        expect(pngSize('Assets/scene/lane-yard.png')).toEqual({ w: 360, h: 36 });
     });
 
     test('all four lane pictures are in the service worker APP_SHELL (the old -strip copies are not) and the cache was bumped past v405', () => {
@@ -56,11 +56,11 @@ describe('storm graveyard ground (2026-11-23)', () => {
 
 describe('storm ground css', () => {
     test('the canvas ground swaps its picture only under climate-storm, at the tile\'s real size', () => {
-        expect(css).toMatch(/#gameCanvas\.climate-storm \.scene-ground \{\s*background-image: url\("\.\.\/Assets\/scene\/storm-lane-yard\.png"\), url\("\.\.\/Assets\/scene\/storm-lane-2track\.png"\);\s*background-size: 560px 72px, 1280px 72px;/);
+        expect(css).toMatch(/#gameCanvas\.climate-storm \.scene-ground \{\s*background-image: url\("\.\.\/Assets\/scene\/storm-lane-yard\.png"\), url\("\.\.\/Assets\/scene\/storm-lane-2track\.png"\);\s*background-size: 720px 72px, 1280px 72px;/);
     });
 
     test('the phone strip floor swaps only under climate-storm, at the strip tile\'s real size', () => {
-        expect(css).toMatch(/body\.glance-strip #gameCanvas\.climate-storm::before \{\s*background-image: url\("\.\.\/Assets\/scene\/storm-lane-yard\.png"\), url\("\.\.\/Assets\/scene\/storm-lane-2track\.png"\);\s*background-size: 280px 36px, 640px 36px;/);
+        expect(css).toMatch(/body\.glance-strip #gameCanvas\.climate-storm::before \{\s*background-image: url\("\.\.\/Assets\/scene\/storm-lane-yard\.png"\), url\("\.\.\/Assets\/scene\/storm-lane-2track\.png"\);\s*background-size: 360px 36px, 640px 36px;/);
     });
 
     test('no other band mentions the storm tiles', () => {
