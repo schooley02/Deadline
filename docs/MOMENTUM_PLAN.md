@@ -18,7 +18,7 @@ save edit cannot be stopped) but to make it boring, and to make every slow rewar
 3. **Momentum = defended nights among the last 7 nights** (0-7), per run. No warm-up: it works from day 1.
 4. **Minimum age.** A priority task counts toward a defended night only if it was at least 10 minutes old when finished (same idea as the
    pushback 10-minute rule). It still pays its points and clears its zombie. Proposed dial `MOMENTUM_MIN_TASK_AGE_MS`.
-5. **Late still counts.** A priority finished after its due time defends the night. The sky judges punctuality; momentum judges showing up.
+5. **Late still counts.** A priority finished after its due time defends the night. The sky judges punctuality; momentum judges showing up. **Except (2026-11-27, Jeremy, option A):** the next-morning card's on-time Done (`completeItem(..., { onTime: true })`, an anytime task due yesterday using an on-time credit) reports YESTERDAY's work, so it records `pri.d` but not `pri.q` and does not defend today (`item.creditedOnTime`, mirrored by undo). A "Done (counts late)" from the card is a finish now and still defends. Yesterday is not re-credited (closed days are never changed).
 6. **Away days are missed.** No login = no defended night, and the 7-night window keeps sliding, so momentum falls while away and is
    rebuilt on return (3 defended days -> Partial, 5 -> Solid). Jeremy: "they need to rebuild momentum which seems pretty accurate to real life".
 7. **Grace uses what exists; no new item.** The 5-of-7 line is the rest-day mechanic (two free misses a week). A **Sick Day / Earned Sick

@@ -396,7 +396,8 @@ const CheckIn = (() => {
         // 2026-11-09: only an anytime task due yesterday can count as on time; a caller without the dep keeps the old behaviour.
         const eligible = (t) => (typeof deps.isOnTimeEligible === 'function' ? !!deps.isOnTimeEligible(t) : true);
         const anyEligible = tasks.some(eligible);
-        const creditNote = anyEligible ? ' Done on an anytime task from yesterday counts as on time while you have credit.' : '';
+        // 2026-11-27 (Jeremy): an on-time Done reports yesterday's work, so it does not secure today's momentum; the line says so.
+        const creditNote = anyEligible ? " Done on an anytime task from yesterday counts as on time while you have credit. It counts as yesterday's work, so it doesn't secure today." : '';
 
         const overlay = Modal.open(`
             <div class="modal-overlay morning-task-overlay">

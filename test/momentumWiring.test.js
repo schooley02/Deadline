@@ -144,6 +144,20 @@ describe('Items: a priority finish records pri.q only when the task was old enou
         expect(rec.pri).toMatchObject({ d: 1, q: 1 });
         expect(Momentum.isDefended(rec)).toBe(true);
     });
+    test('2026-11-27: undoing a morning-card on-time Done does not take back a real priority finish from today', () => {
+        const { rec, recordDaily } = recorded();
+        const completed = [];
+        const today = priorityTask({ id: 1, creationTime: new Date(Date.now() - 3600 * 1000) });
+        const reported = priorityTask({ id: 2, creationTime: new Date(Date.now() - 2 * 86400000), isOverdue: true });
+        const deps = makeDeps({ activeItems: [today, reported], completedItems: completed, recordDaily });
+        Items.completeItem(1, deps);
+        Items.completeItem(2, deps, { onTime: true });
+        expect(rec.pri).toMatchObject({ d: 2, q: 1 });
+        Items.uncompleteItem(2, deps);
+        expect(rec.pri).toMatchObject({ d: 1, q: 1 });
+        expect(Momentum.isDefended(rec)).toBe(true);
+        expect(reported.creditedOnTime).toBeUndefined();
+    });
 });
 
 describe('Jailhouse: the church must have held AND the day must be defended', () => {

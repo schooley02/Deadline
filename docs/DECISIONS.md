@@ -4,6 +4,13 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-11-27 (a morning-card on-time Done does not secure today's momentum) -- Claude app session, Opus 5.5; Jeremy ("I forgot to log back in and said it was done the next morning ... the game logged that as an event that secured today's momentum ... I technically haven't done anything today"; picked option A, 2026-11-29)
+
+- **Bug:** every completion is recorded on the day it is tapped, so a priority task finished yesterday and reported on the next-morning card counted as today's `pri.q` and defended today.
+- **Decision (option A, sw v451):** the morning card's **on-time** Done (`Items.completeItem(id, deps, { onTime: true })`: an anytime task due yesterday, using an on-time credit) sets `item.creditedOnTime` and records the priority finish with `pri.d` (Command Post) but NOT `pri.q`, so it does not defend today. The undo mirrors it and clears the flag. A **"Done (counts late)"** from the card is a finish now and still defends today (MOMENTUM_PLAN rule 5, late still counts). Points, done counts and the Clock tower on-time count are unchanged. The morning card's intro and How Deadline works say so.
+- **Alternatives rejected:** B (no morning-card Done ever defends today: would undercount real work done that morning); C (the on-time Done defends YESTERDAY: yesterday is a closed day already counted by Nights Survived and the weather; changing closed days is a bigger design change).
+- **Tests:** anytime-morning +2, momentumWiring +1 (undo does not take back a real priority finish).
+
 ## 2026-11-27 (evening / morning check: closing silences it for the night, buttons say what they do) -- Claude app session, Opus 5.5; Jeremy ("i'm confused as to which button silences it for the rest of the night and which pushes it to tomorrow"; "everytime I leave that tab and come back to it, i get that check in for the new task again, even after I close it")
 
 - **Bug / confusion:** closing the evening check (Close, outside tap, Esc) only hid it "until the next app open", and returning to the tab counts as an app open (`visibilitychange` clears `eveningDismissedFor`), so it came back on every tab switch. "Tomorrow" / "Not tonight" did not say what they did. (A card with no Done button = the task had open sub-tasks, by design since 2026-11-12.)

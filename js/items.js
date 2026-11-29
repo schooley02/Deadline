@@ -784,7 +784,9 @@ const Items = (() => {
         // overnight counts as ON TIME (forgiveness for falling asleep before marking it). Clearing the overdue state here makes the
         // daily record store the completion as not late (the Clock tower counts done minus late) and keeps a later undo consistent.
         // The overnight damage already charged is NOT refunded.
-        if (opts && opts.onTime === true) item.isOverdue = false;
+        // 2026-11-27 (Jeremy, option A): that Done reports work done YESTERDAY, so it must not secure TODAY's momentum (a "Done (counts
+        // late)" still does: that is a finish now). `item.creditedOnTime` is saved on the item so an undo mirrors it exactly.
+        if (opts && opts.onTime === true) { item.isOverdue = false; item.creditedOnTime = true; }
 
         // Work timer (Build 3, 2026-10-25): completing an item ends its timer, banking the time.
         // Journal Build C (2026-11-13): remember how long that run was, so the host can offer a note (a fading chip, never a window).
@@ -961,7 +963,8 @@ const Items = (() => {
             at: item.completedAt.getTime(), late: dailyIsLate(item), points: pointsGained,
             routineId: dailyRoutineId(item, deps),
             pri: dailyTakesPrioritySlot(item, deps), // daily record v9: a priority that spent a slot (see js/prioritySlots.js)
-            priQ: dailyTakesPrioritySlot(item, deps) && dailyPriorityQualifies(item, item.completedAt.getTime()) // v14: old enough to defend the night
+            // v14: old enough to defend the night; never a morning-card on-time Done (creditedOnTime, 2026-11-27)
+            priQ: item.creditedOnTime !== true && dailyTakesPrioritySlot(item, deps) && dailyPriorityQualifies(item, item.completedAt.getTime())
         });
         goalProgress(item, deps, +1);
         deps.saveGame();
@@ -1958,8 +1961,9 @@ const Items = (() => {
             at: dailyCompletedAtMs, late: dailyWasLate, points: dailyPointsLost,
             routineId: dailyRoutineId(item, deps),
             pri: dailyTakesPrioritySlot(item, deps),
-            priQ: dailyTakesPrioritySlot(item, deps) && dailyPriorityQualifies(item, dailyCompletedAtMs) // v14: mirrors the completion
+            priQ: item.creditedOnTime !== true && dailyTakesPrioritySlot(item, deps) && dailyPriorityQualifies(item, dailyCompletedAtMs) // v14: mirrors the completion
         });
+        delete item.creditedOnTime; // a later re-completion is judged afresh
         goalProgress(item, deps, -1);
         // Habit Goals Build 3 (daily record v5): the undone answer's goal entry goes with it (same closed-day guard via `at`).
         if (item.type === 'habit') {

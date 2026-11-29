@@ -202,6 +202,29 @@ describe('Items.completeItem with { onTime: true }', () => {
         expect(rec.done.late).toBe(1);
     });
 
+    describe('2026-11-27 (Jeremy, option A): an on-time Done does not secure today\'s momentum', () => {
+        beforeAll(() => { global.PrioritySlots = require('../js/prioritySlots.js'); global.Momentum = require('../js/momentum.js'); });
+        afterAll(() => { delete global.PrioritySlots; delete global.Momentum; });
+        const priorityTask = (id) => Object.assign(overdueTask(id), { isHighPriority: true, creationTime: new Date(Date.now() - 2 * 86400000) });
+
+        test('the morning card\'s on-time Done counts the priority finish but not toward securing today', () => {
+            const rec = fresh();
+            const t = priorityTask(1);
+            Items.completeItem(1, makeDeps([t], rec), { onTime: true });
+            expect(rec.pri.d).toBe(1);
+            expect(rec.pri.q).toBe(0);
+            expect(Momentum.isDefended(rec)).toBe(false);
+            expect(t.creditedOnTime).toBe(true);
+        });
+
+        test('a "Done (counts late)" (no credit) still secures today: it is a finish now', () => {
+            const rec = fresh();
+            Items.completeItem(1, makeDeps([priorityTask(1)], rec));
+            expect(rec.pri.q).toBe(1);
+            expect(Momentum.isDefended(rec)).toBe(true);
+        });
+    });
+
     test('a parent with open sub-tasks is still refused and keeps its overdue state', () => {
         const rec = fresh();
         const t = Object.assign(overdueTask(1), { subTasks: [{ id: 5 }] });
