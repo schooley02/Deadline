@@ -8,6 +8,8 @@ What Jeremy picked:
    a little bigger and a peak in the empty gap behind the tree line on small devices.
 2. The gap was the moon valley (tile col 270) repeating 640 px to the left, so the tile became **1280 wide** with one valley (`massif2` layout).
 3. Round 2 (`mocks/round2_*`): code version vs PixelLab redraw. Picked **2, the PixelLab redraw**.
+5. Round 4 (`mocks/round4_*`): snow caps "mostly on the higher peaks": a snowline at about row 64 (`scripts/snowline.py`); the version before it is
+   `mountains_before-snowline_1280x240.png`. The gallery halves below were replaced with this final.
 4. Round 3 (`mocks/round3_*`): the left shoulder of the massif at col ~770 looked cut off (a vertical wall); eased into a slope and that window redrawn.
 
 Files: `mountains_code_1280x240.png` (the code layout the redraw follows), `option_*_640x240.png` (round-1 options),
