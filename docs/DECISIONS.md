@@ -4,6 +4,23 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-11-30 (category characters redo: one character per category in hero / zombie / raider versions; art rules from the Health nurse pilot) -- Claude app session, Fable 5.2; Jeremy picked each step
+
+- **Asked:** "revisit the hero sprites and animations to match our realistic design style ... each hero category needs a relevant character that will have a zombie version and a raider version."
+- **Decided:** all eight category concepts get rethought, **one category at a time**; heroes are weathered survivors; chunky church-size pixels, about 60 art px tall, shown 2x (size kept: Jeremy "fine with keeping the heroes this size"). Pilot = Health.
+- **Readability first:** the character must read instantly as its role, stereotype welcome ("the nurse doesn't really clearly [read as] a nurse"; the paramedic "could be a firefighter"). Health = blonde nurse, white dress uniform, cap with red cross.
+- **One signature prop across all three versions** (nurse: the IV pole, hose hanging loose so she does not read as a patient; hero hose blue).
+- **Zombies (tasks) own GREEN:** green skin, green stains, a glowing Lab-fungus patch on every zombie so tasks vs habits read at a glance; never red. Nothing that cannot heal (no missing eye): "she can eventually be cured". Both eyes the same pale green.
+- **Raiders (habits) own RED:** blood, and the SAME black armor look on every raider (dark leather / scrap plates, goggles or mask, the hero's prop turned into a weapon: IV pole with a blade = spear). **No armbands** ("I don't think we'll need the arm bands as long as each raider has the same black armor look").
+- **Animation sets:** hero idle / attack / hurt (blocks with the case) / levelup (pumps the pole overhead) / ko; zombie idle / walk / attack (claws with both hands) / defeat; raider idle / sneaking walk / attack (planted lunge, two thrusts) / taunt / run. Raider retreat = taunt, then run; no turn shown (it would not loop).
+- **Spore pop is a separate overlay effect** drawn on top of zombie attacks, reused by every zombie ("other zombie enemies will likely use the spore pop").
+- **Workflow rule (Jeremy, repeated):** final hero / enemy animations live in PixelLab as animated **Objects** so he can touch up frame by frame; motion is drawn by PixelLab between key poses, never made by shifting or cutting pixels in code ("you can't just shift the pixels for this effect to look natural").
+- **Raider canvas 96x80** (hero 64x80, zombie 64x64): a level spear does not fit in 64.
+- **Also recorded here (2026-11-17 design, never logged):** habits become **raiders** instead of zombies; a raider retreats rather than dying, and can steal an item. Not built; no plan doc yet.
+- **OPEN (not decided):** defeated zombies **fall and the bodies stay on the lane** where they were completed, tappable to open the task or habit (for example to un-complete it); the alternative was exploding into goop. Unanswered: lane clutter, tap targets overlapping live enemies, when bodies clear, what a "defeated" raider leaves.
+- **Rejected along the way:** paramedic; syringe as the prop / syringe spear tip (blade is easier to read and animate); raider hood (apron kept); bent or rusty zombie pole (kept straight: easier to animate); zombie red stains.
+- **Files:** docs/ART_STYLE.md "Category characters, realistic redo"; `Assets/Heroes/_source/realistic/`; PixelLab Objects named "Deadline Health hero / zombie / raider - nurse".
+
 ## 2026-11-29 (mountains v3: detailed snow-capped massifs, PixelLab redraw, 1280-wide tile) -- Claude app session, Fable 5.2; Jeremy picked each step
 
 - **Asked:** "rework the mountains again ... they need more detail to match the rest of the artwork" (three reference pictures of faceted pixel-art ranges).
