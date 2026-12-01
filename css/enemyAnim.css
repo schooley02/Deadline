@@ -3,7 +3,7 @@
  * 2026-10-12). Pairs with js/spriteAnim.js. Atlas layout: docs/ART_STYLE.md.
  *
  * Every atlas is 9 columns x 4 rows (walk, idle, attack, death) of square
- * cells; the cell size and per-animation frame counts vary by category (set
+ * cells (Health, realistic redo 2026-11-30: 12 columns, see --cols); the cell size and per-animation frame counts vary by category (set
  * below). The character is drawn at 128px inside each cell, facing left.
  *
  * State is picked by classes the game already sets on `.enemy`:
@@ -32,6 +32,8 @@
     --n-walk: 9;
     --n-idle: 7;
     --n-attack: 9;
+    --n-death: 9;
+    --cols: 9; /* columns in the atlas PNG (the sheet is --cell x --cols wide) */
     --sprite-scale: 1;
     --pad: calc((var(--cell) - 128px) / 2);
     /* FEET CALIBRATION (2026-10-13, Jeremy: the nurse floated above the floor). The window is
@@ -61,12 +63,13 @@
 .zombie-other .enemy-sprite        { --cell: 156px; --n-walk: 7; --n-attack: 7; }
 .zombie-spirituality .enemy-sprite { --cell: 176px; --n-walk: 7; }
 .zombie-financial .enemy-sprite    { --n-idle: 9; } /* bank robber re-export 2026-10-19 */
+/* Health (realistic redo 2026-11-30): 12-column atlas; walk 12, idle 8, attack 8, defeat 12 frames. */
+.zombie-health .enemy-sprite       { --cols: 12; --n-walk: 12; --n-idle: 8; --n-attack: 8; --n-death: 12; }
 
 /* Per-category feet calibration (see --dy-* above). relationships is already exact. */
 .zombie-financial .enemy-sprite     { --dy-walk: 6px;  --dy-idle: 6px;  --dy-attack: 4px; }
 .zombie-career .enemy-sprite        { --dy-walk: 3px;  --dy-idle: 2px;  --dy-attack: 3px; }
 .zombie-creativity .enemy-sprite    { --dy-walk: 0px;  --dy-idle: 2px;  --dy-attack: 2px; }
-.zombie-health .enemy-sprite        { --dy-walk: -2px; --dy-idle: 0px;  --dy-attack: -4px; }
 .zombie-lifestyle .enemy-sprite     { --dy-walk: -2px; --dy-idle: 0px;  --dy-attack: 0px; }
 .zombie-other .enemy-sprite         { --dy-walk: 7px;  --dy-idle: 10px; --dy-attack: 10px; }
 .zombie-spirituality .enemy-sprite  { --dy-walk: 2px;  --dy-idle: 2px;  --dy-attack: 2px; }
@@ -84,7 +87,7 @@
     position: absolute;
     left: 0;
     top: calc(var(--row) * var(--cell) * -1 + var(--dy));
-    width: calc(var(--cell) * 9);
+    width: calc(var(--cell) * var(--cols));
     height: calc(var(--cell) * 4);
     background-repeat: no-repeat;
     background-size: 100% 100%;
@@ -97,9 +100,16 @@
     from { transform: translate3d(0, 0, 0); }
     to   { transform: translate3d(calc(var(--cell) * var(--frames) * -1), 0, 0); }
 }
+@keyframes enemy-sprite-run-attack {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(calc(var(--cell) * var(--frames) * -1), 0, 0); }
+}
 
 /* State rows */
 .enemy.enemy-at-base .enemy-sprite-sheet {
+    /* Own keyframes name (same motion as enemy-sprite-run): entering the attack state RESTARTS the cycle at frame 0, so an
+       overlay that starts with the attack (the spore pop below) stays in step with the arms. */
+    animation-name: enemy-sprite-run-attack;
     --row: 2;
     --dy: var(--dy-attack);
     --frames: var(--n-attack);
@@ -139,13 +149,13 @@
 .enemy.enemy-dying .enemy-sprite-sheet {
     --row: 3;
     --dy: var(--dy-walk); /* death frames start where the walk/idle poses stood; the splat then spreads below */
-    --frames: 9;
-    --fps: 12 !important; /* beats .fx-reduced's slow-down: removal timing assumes 750ms */
-    animation: enemy-sprite-death var(--sprite-dur) steps(9, jump-none) forwards !important;
+    --frames: var(--n-death); /* 9 by default; Health 12 (SpriteAnim.DEATH_FRAMES_BY_CATEGORY) */
+    --fps: 12 !important; /* beats .fx-reduced's slow-down: removal timing is frames / 12 fps */
+    animation: enemy-sprite-death var(--sprite-dur) steps(var(--n-death), jump-none) forwards !important;
 }
 @keyframes enemy-sprite-death {
     from { transform: translate3d(0, 0, 0); }
-    to   { transform: translate3d(calc(var(--cell) * 8 * -1), 0, 0); }
+    to   { transform: translate3d(calc(var(--cell) * (var(--n-death) - 1) * -1), 0, 0); }
 }
 
 /* Pause the walk/idle/attack cycle while the day pager shows another day
@@ -154,6 +164,36 @@
    the drag (2026-10-27). */
 .enemy.time-preview-ghost .enemy-sprite-sheet {
     animation-play-state: paused;
+}
+
+/* Spore pop (realistic redo 2026-11-30): a 32x32, 8-frame effect (Assets/Zombies/anim/spore-pop.png, shown 2x = 64px) that
+   plays once per attack loop in front of the zombie's raised hands, as if her spores try to spread to whatever she is
+   attacking. A child of .enemy-sprite (SpriteAnim.attach), so it scales with the zombie. It starts with the attack
+   (the sheet restarts via enemy-sprite-run-attack) at frame 3 of 8, where the arms are fully up, and spans 56% of the loop.
+   Position = --pop-x / --pop-y in CELL px (tune by eye per category). Health only for now; any zombie can reuse it. */
+.enemy-spore-pop {
+    --pop-x: 20px;
+    --pop-y: 18px;
+    position: absolute;
+    left: var(--pop-x);
+    top: var(--pop-y);
+    width: 64px;
+    height: 64px;
+    display: none;
+    opacity: 0;
+    pointer-events: none;
+    background: url('../Assets/Zombies/anim/spore-pop.png') no-repeat 0 0 / 512px 64px;
+    image-rendering: pixelated;
+}
+.enemy.zombie-health.enemy-at-base:not(.enemy-dying):not(.time-preview-ghost) .enemy-spore-pop {
+    display: block;
+    animation: enemy-spore-pop calc(var(--n-attack) / 8 * 1s) linear infinite; /* 8 = the attack frame rate above */
+}
+@keyframes enemy-spore-pop {
+    0%, 37.49% { opacity: 0; background-position: 0 0; }
+    37.5%      { opacity: 1; background-position: 0 0; animation-timing-function: steps(7, jump-none); }
+    93.75%     { opacity: 1; background-position: -448px 0; }
+    93.76%, 100% { opacity: 0; background-position: -448px 0; }
 }
 
 /* Atlases */
@@ -174,8 +214,14 @@
 .fx-off .enemy-sprite-sheet {
     animation: none !important;
 }
+.fx-off .enemy-spore-pop {
+    display: none !important;
+}
 @media (prefers-reduced-motion: reduce) {
     .enemy-sprite-sheet {
         animation: none !important;
+    }
+    .enemy-spore-pop {
+        display: none !important;
     }
 }

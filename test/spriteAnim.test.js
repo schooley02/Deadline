@@ -151,17 +151,52 @@ describe('assets, CSS and CONFIG stay in agreement', () => {
         expect(7 / fpsOf.idle).toBeGreaterThanOrEqual(0.8);
     });
 
-    test('atlas PNG dimensions are 9 columns x 4 rows of cells', () => {
+    test('atlas PNG dimensions are 9 columns (Health: meta.columns = 12) x 4 rows of cells', () => {
         SpriteAnim.CATEGORIES.forEach((cat) => {
             const meta = JSON.parse(fs.readFileSync(path.join(ROOT, 'Assets/Zombies/anim', `${cat}.json`), 'utf8'));
             const buf = fs.readFileSync(path.join(ROOT, 'Assets/Zombies/anim', `${cat}.png`));
-            expect(buf.readUInt32BE(16)).toBe(meta.frameWidth * 9);
+            const cols = meta.columns || 9;
+            if (cols !== 9) expect(css).toMatch(new RegExp(`\\.zombie-${cat} \\.enemy-sprite\\s*\\{[^}]*--cols:\\s*${cols}\\b`));
+            Object.values(meta.animations).forEach((a) => expect(a.frames).toBeLessThanOrEqual(cols));
+            expect(buf.readUInt32BE(16)).toBe(meta.frameWidth * cols);
             expect(buf.readUInt32BE(20)).toBe(meta.frameHeight * 4);
         });
     });
 
+    test('death frames: CSS --n-death, the atlas JSON and SpriteAnim.DEATH_FRAMES_BY_CATEGORY agree (default 9)', () => {
+        SpriteAnim.CATEGORIES.forEach((cat) => {
+            const meta = JSON.parse(fs.readFileSync(path.join(ROOT, 'Assets/Zombies/anim', `${cat}.json`), 'utf8'));
+            const n = meta.animations.death.frames;
+            expect(SpriteAnim.DEATH_FRAMES_BY_CATEGORY[cat] || SpriteAnim.DEATH_FRAMES).toBe(n);
+            if (n !== 9) expect(css).toMatch(new RegExp(`\\.zombie-${cat} \\.enemy-sprite\\s*\\{[^}]*--n-death:\\s*${n}\\b`));
+        });
+    });
+
+    test('Health death plays 12 frames at 12 fps (1000 ms); others keep 750 ms', () => {
+        const hz = makeEnemy(); hz.className = 'enemy zombie-sprite zombie-health has-anim-sprite';
+        const cz = makeEnemy(); cz.className = 'enemy zombie-sprite zombie-career has-anim-sprite';
+        expect(SpriteAnim.playDeath(hz)).toBe(1000);
+        expect(SpriteAnim.playDeath(cz)).toBe(750);
+    });
+
+    test('spore pop overlay: attached as a child of the sprite window, shown on the attack only, in step with the attack loop', () => {
+        const el = makeEnemy();
+        const sprite = SpriteAnim.attach(el, 128);
+        expect(sprite.querySelectorAll('.enemy-spore-pop').length).toBe(1);
+        SpriteAnim.attach(el, 128);
+        expect(sprite.querySelectorAll('.enemy-spore-pop').length).toBe(1);
+        expect(css).toMatch(/\.enemy\.zombie-health\.enemy-at-base:not\(\.enemy-dying\)[^{]*\.enemy-spore-pop\s*\{[^}]*display:\s*block;[^}]*animation:\s*enemy-spore-pop calc\(var\(--n-attack\) \/ 8 \* 1s\) linear infinite/);
+        expect(css).toMatch(/\.enemy\.enemy-at-base \.enemy-sprite-sheet\s*\{[^}]*animation-name:\s*enemy-sprite-run-attack;/);
+        expect(css).toMatch(/@keyframes enemy-sprite-run-attack/);
+        expect(css).toMatch(/\.fx-off \.enemy-spore-pop\s*\{\s*display:\s*none !important/);
+        const png = fs.readFileSync(path.join(ROOT, 'Assets/Zombies/anim/spore-pop.png'));
+        expect(png.readUInt32BE(16)).toBe(8 * 32);
+        expect(png.readUInt32BE(20)).toBe(32);
+    });
+
     test('service worker caches every atlas and the new files, never _source', () => {
         const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+        expect(sw).toContain("'Assets/Zombies/anim/spore-pop.png'");
         SpriteAnim.CATEGORIES.forEach((cat) => expect(sw).toContain(`'Assets/Zombies/anim/${cat}.png'`));
         expect(sw).toContain("'css/enemyAnim.css'");
         expect(sw).toContain("'js/spriteAnim.js'");

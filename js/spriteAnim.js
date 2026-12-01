@@ -15,6 +15,7 @@
  * DOM added to an enemy:
  *   <div class="enemy-sprite" style="--sprite-scale:1">      (fixed-size window)
  *     <div class="enemy-sprite-sheet"></div>                 (atlas, slid by steps())
+ *     <div class="enemy-spore-pop"></div>                    (effect overlay; css shows it on the attack, Health only so far)
  *   </div>
  *   <span class="enemy-ring"></span>                         (ground ring: selected / started / family)
  * and the `has-anim-sprite` class on the enemy (hides the static fallback
@@ -47,6 +48,10 @@ const SpriteAnim = (() => {
             const sheet = document.createElement('div');
             sheet.className = 'enemy-sprite-sheet';
             sprite.appendChild(sheet);
+            const pop = document.createElement('div');
+            pop.className = 'enemy-spore-pop';
+            pop.setAttribute('aria-hidden', 'true');
+            sprite.appendChild(pop);
             enemyEl.insertBefore(sprite, enemyEl.firstChild);
             enemyEl.classList.add('has-anim-sprite');
         }
@@ -81,14 +86,27 @@ const SpriteAnim = (() => {
     function preload() {
         if (typeof Image === 'undefined') return;
         CATEGORIES.forEach(c => { const img = new Image(); img.src = `Assets/Zombies/anim/${c}.png`; });
+        const pop = new Image(); pop.src = 'Assets/Zombies/anim/spore-pop.png';
     }
 
     // Death animation ([P2-GAME-010] Stage 2b, 2026-10-12): 9 frames, played
     // once at DEATH_FPS, holding the final splat frame (css/enemyAnim.css
     // `.enemy-dying`). Keep DEATH_FPS in sync with that rule.
+    // Health (realistic redo 2026-11-30) has a 12-frame defeat: --n-death in css/enemyAnim.css, `death.frames` in its
+    // atlas JSON (test/spriteAnim.test.js ties the three together). Same fps, so it plays for frames / 12 s.
     const DEATH_FRAMES = 9;
+    const DEATH_FRAMES_BY_CATEGORY = { health: 12 };
     const DEATH_FPS = 12;
     const DEATH_MS = Math.round(DEATH_FRAMES / DEATH_FPS * 1000);
+
+    function deathFramesFor(enemyEl) {
+        if (enemyEl && enemyEl.classList) {
+            for (const c of CATEGORIES) {
+                if (enemyEl.classList.contains(`zombie-${c}`) && DEATH_FRAMES_BY_CATEGORY[c]) return DEATH_FRAMES_BY_CATEGORY[c];
+            }
+        }
+        return DEATH_FRAMES;
+    }
 
     // True when a death animation would actually play: the enemy has an
     // animated sprite and motion isn't switched off (fx 'off' body class or
@@ -106,7 +124,7 @@ const SpriteAnim = (() => {
     function playDeath(enemyEl) {
         if (!canPlayDeath(enemyEl)) return 0;
         enemyEl.classList.add('enemy-dying');
-        return DEATH_MS;
+        return Math.round(deathFramesFor(enemyEl) / DEATH_FPS * 1000);
     }
 
     // Re-skin an existing enemy element after its category was edited
@@ -121,7 +139,7 @@ const SpriteAnim = (() => {
         enemyEl.classList.add(`category-${category}`, `zombie-${category}`);
     }
 
-    return { CHARACTER_PX, CATEGORIES, DEATH_FRAMES, DEATH_FPS, DEATH_MS, scaleForWidth, attach, syncScale, preload, canPlayDeath, playDeath, setEnemyCategory };
+    return { CHARACTER_PX, CATEGORIES, DEATH_FRAMES, DEATH_FRAMES_BY_CATEGORY, DEATH_FPS, DEATH_MS, deathFramesFor, scaleForWidth, attach, syncScale, preload, canPlayDeath, playDeath, setEnemyCategory };
 })();
 
 if (typeof module !== 'undefined' && module.exports) {

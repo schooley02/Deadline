@@ -15,7 +15,7 @@
  * edited CSS/JS) so returning users pick up the update instead of serving a
  * stale cached shell forever — the whole point of a version string here.
  */
-const CACHE_NAME = 'deadline-shell-v455';
+const CACHE_NAME = 'deadline-shell-v456';
 
 const APP_SHELL = [
     './',
@@ -234,6 +234,7 @@ const APP_SHELL = [
     'Assets/Zombies/anim/creativity.png',
     'Assets/Zombies/anim/financial.png',
     'Assets/Zombies/anim/health.png',
+    'Assets/Zombies/anim/spore-pop.png',
     'Assets/Zombies/anim/lifestyle.png',
     'Assets/Zombies/anim/relationships.png',
     'Assets/Zombies/anim/spirituality.png',

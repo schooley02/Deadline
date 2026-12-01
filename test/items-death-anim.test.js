@@ -105,7 +105,7 @@ describe('completeItem exit timing', () => {
 describe('CSS wiring', () => {
     const css = fs.readFileSync(path.join(__dirname, '..', 'css', 'enemyAnim.css'), 'utf8');
     test('death rule uses row 3, 9 frames, 12fps, and the CSS fps matches SpriteAnim.DEATH_FPS', () => {
-        expect(css).toMatch(/\.enemy\.enemy-dying \.enemy-sprite-sheet\s*\{[^}]*--row:\s*3[^}]*--frames:\s*9[^}]*--fps:\s*12 !important/s);
+        expect(css).toMatch(/\.enemy\.enemy-dying \.enemy-sprite-sheet\s*\{[^}]*--row:\s*3[^}]*--frames:\s*var\(--n-death\)[^}]*--fps:\s*12 !important/s);
         expect(SpriteAnim.DEATH_FPS).toBe(12);
         expect(SpriteAnim.DEATH_FRAMES).toBe(9);
     });

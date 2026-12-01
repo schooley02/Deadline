@@ -4,6 +4,16 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-11-30 (late) -- wiring the Health nurse ZOMBIE from Jeremy's PixelLab exports -- Claude app session, Sonnet 5.5 built
+
+- **Asked:** wire the Health zombie (touched-up Attack, Defeat, Walk, Idle). Jeremy approved: use the untouched spore pop as-is, keep the 12-frame defeat at 1.0 s. Health only; no balance changes.
+- **Decided:** (1) Mirror the atlas at build time (art is drawn facing right, every other zombie atlas faces left) so no layout code changes. (2) Own 12-column / 180px-cell atlas with per-category `--cols` and `--n-*` frame counts in CSS, JSON `columns`; feet pinned to row 154 so `--dy-*` stays 0. (3) Defeat duration per category (`DEATH_FRAMES_BY_CATEGORY`, Health 12 frames = 1.0 s, others 750 ms) and `playDeath` returns the real ms, so the item removal waits for the full fall. This is a display-timing change, not balance. (4) Spore pop is a child overlay div synced to the attack loop with CSS only (shared clock, restarts on entering attack via its own keyframes name), hidden under `.fx-off` / reduced motion.
+- **Measured, not guessed:** visible margins from the JSON bodyBox, feet inset from the leftmost opaque x in the bottom 10px of standing attack frames (the IV pole's foot).
+- **Still open (Jeremy undecided):** a green-goo explosion defeat instead of the fall-and-hold, because it is more satisfying on long, frustrating tasks; and whether defeated bodies stay on the lane and are tappable. Neither is built. Also open: Health-only screen-thump timing (`CANVAS_THUMP_DELAY_MS` 150 ms is shared and can fire before the hero swing lands now that the Health attack is 1.2 s).
+- **Rejected:** un-mirrored art with a per-category flip in layout code (touches every zombie); padding the old 9-column sheet (would not fit 12 frames).
+
+---
+
 ## 2026-11-30 (wiring the Health nurse HERO from Jeremy's PixelLab exports) -- Claude app session, Opus 5.5 planned, Sonnet 5.5 built; Jeremy said "yes" to the plan
 
 - **Asked:** wire the Health hero (touched-up Attack, KO, Idle; Hurt and Level Up "look good as is") into the game while he touches up the zombie and raider. Health only; no balance changes.
