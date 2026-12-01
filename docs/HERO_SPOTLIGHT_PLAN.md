@@ -84,3 +84,5 @@ Art (step 0) can happen in parallel with 1–3, which run on placeholders.
 3. KO'd hero look: desaturated twin, or literally the zombie sprite grey-tinted (no extra art, but must never be confused with a live zombie, so only in the spotlight and tray)?
 4. Sub-task zombies: spotlight the parent's routine hero, or nothing?
 5. Neutral default hero: reuse the "other" hero, or a distinct look (e.g. a watchman)?
+
+_2026-11-30 (realistic redo): the Health hero atlas is the first 12-column one (idle 8, attack / hurt / levelup 12, ko 9, feet row 162); see ART_STYLE "Category characters, realistic redo". Other heroes are unchanged._

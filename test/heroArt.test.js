@@ -87,7 +87,7 @@ describe('hurtloop row (2026-10-26)', () => {
     test('css loops the hurt row with the same frames/fps as the one-shot', () => {
         expect(css).toMatch(new RegExp(`\\.hero-sprite\\[data-anim="hurtloop"\\] \\{ --hero-row: 2; --hero-oneshot-frames: 9; --hero-oneshot-fps: ${CONFIG.HERO_HURT_FPS}; \\}`));
         expect(css).toMatch(/\[data-anim="hurtloop"\] \.hero-sprite-sheet \{\s*animation: hero-oneshot[^;]*infinite;/);
-        expect(css).toMatch(/\.hero-spotlight\[data-category="health"\] \.hero-sprite\[data-anim="hurtloop"\] \{ --hero-oneshot-frames: 7; \}/);
+        expect(css).toMatch(/\.hero-spotlight\[data-category="health"\] \.hero-sprite\[data-anim="hurtloop"\] \{ --hero-oneshot-frames: 12; \}/);
     });
 });
 
@@ -154,8 +154,10 @@ describe('attack row on completion (2026-10-26)', () => {
     test.each(ART)('%s: the atlas attack row is row 1 with the configured frame count (no override needed)', (cat) => {
         const meta = JSON.parse(read(`Assets/Heroes/anim/${cat}.json`));
         expect(meta.animations.attack.row).toBe(1);
-        expect(meta.animations.attack.frames).toBe(CONFIG.HERO_ONESHOT_FRAMES);
         expect(HeroSpotlight.oneShotFrames('attack', cat, CONFIG)).toBe(meta.animations.attack.frames);
+        if (meta.animations.attack.frames !== CONFIG.HERO_ONESHOT_FRAMES) {
+            expect(css).toMatch(new RegExp(`data-category="${cat}"\\] \\.hero-sprite\\[data-anim="attack"\\]`));
+        }
     });
 });
 
@@ -212,11 +214,13 @@ describe('assets + cache list', () => {
         const rows = Object.values(meta.animations);
         expect(meta.facing).toBe('right');
         expect(cell).toBe(164);
-        expect(png.width).toBe(9 * cell);
+        const cols = meta.columns || 9; // Health (realistic redo 2026-11-30) is 12 columns wide
+        expect(png.width).toBe(cols * cell);
         expect(png.height).toBe(5 * cell);
         expect(css).toMatch(new RegExp(`--hero-cell: ${cell}px`));
         expect(css).toMatch(new RegExp(`--hero-feet: ${meta.feetY}px`));
         expect(css).toMatch(/width: 1476px/);
+        if (cols !== 9) expect(css).toMatch(new RegExp(`data-category="${cat}"\\] \\.hero-sprite-sheet \\{ width: ${cols * cell}px; \\}`));
         expect(css).toMatch(/--hero-idle-frames: 9;/);
         expect(css).toMatch(/height: 820px/);
         expect(meta.animations.idle.row).toBe(0);
@@ -236,8 +240,8 @@ describe('assets + cache list', () => {
         const idleN = meta.animations.idle.frames;
         const m = css.match(new RegExp(`data-category="${cat}"\\] \\.hero-sprite \\{ --hero-idle-frames: (\\d+)`));
         expect(m ? Number(m[1]) : 9).toBe(idleN);
-        expect(meta.animations.ko.frames).toBe(9); // KO keyframes assume 9 (hurt may be 7: health)
-        Object.values(meta.animations).forEach(a => expect(a.frames).toBeLessThanOrEqual(9));
+        expect(meta.animations.ko.frames).toBe(9); // KO keyframes assume 9 (hurt may be 7: financial; health is 12)
+        Object.values(meta.animations).forEach(a => expect(a.frames).toBeLessThanOrEqual(cols));
         const idle = Array.from({ length: idleN }, (_, f) => edge(meta.animations.idle.row, f));
         const ko = Array.from({ length: 9 }, (_, f) => edge(meta.animations.ko.row, f));
         idle.forEach(e => expect(e).toBe(meta.feetY));
@@ -246,5 +250,26 @@ describe('assets + cache list', () => {
         // (a prone final frame may sit a few px below the standing line: relationships +2, lifestyle +4)
         ko.forEach(e => expect(e).toBeLessThanOrEqual(meta.feetY + 4));
         [0, 6, 7, 8].forEach(f => expect(Math.abs(ko[f] - meta.feetY)).toBeLessThanOrEqual(4));
+    });
+});
+
+describe('Health realistic redo atlas (2026-11-30)', () => {
+    const meta = JSON.parse(read('Assets/Heroes/anim/health.json'));
+    test('12 columns; idle 8, attack / hurt / levelup 12, ko 9; feet on row 162', () => {
+        expect(meta.columns).toBe(12);
+        expect(meta.feetY).toBe(162);
+        expect(meta.animations.idle.frames).toBe(8);
+        ['attack', 'hurt', 'levelup'].forEach(k => expect(meta.animations[k].frames).toBe(12));
+        expect(meta.animations.ko.frames).toBe(9);
+        expect(css).toMatch(/\.hero-spotlight--atlas\[data-category="health"\] \{ --hero-feet: 162px; \}/);
+    });
+    test('the level-up notice uses the same 12-column sheet and 12 frames', () => {
+        expect(css).toMatch(/\.hero-notice-art\[data-category="health"\] \.hero-sprite-sheet \{[^}]*width: 1968px;/);
+        expect(css).toMatch(/\.hero-notice-art\[data-category="health"\] \.hero-sprite\[data-anim="levelup"\] \{ --hero-oneshot-frames: 12; \}/);
+    });
+    test('one-shot timings follow the frame counts (attack and level-up 12 / HERO_ONESHOT_FPS, hurt 12 / HERO_HURT_FPS)', () => {
+        expect(HeroSpotlight.oneShotMs('attack', 'health', CONFIG)).toBe(Math.round(12 / CONFIG.HERO_ONESHOT_FPS * 1000));
+        expect(HeroSpotlight.oneShotMs('levelup', 'health', CONFIG)).toBe(Math.round(12 / CONFIG.HERO_ONESHOT_FPS * 1000));
+        expect(HeroSpotlight.oneShotMs('hurt', 'health', CONFIG)).toBe(Math.round(12 / CONFIG.HERO_HURT_FPS * 1000));
     });
 });

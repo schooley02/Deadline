@@ -4,6 +4,14 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-11-30 (wiring the Health nurse HERO from Jeremy's PixelLab exports) -- Claude app session, Opus 5.5 planned, Sonnet 5.5 built; Jeremy said "yes" to the plan
+
+- **Asked:** wire the Health hero (touched-up Attack, KO, Idle; Hurt and Level Up "look good as is") into the game while he touches up the zombie and raider. Health only; no balance changes.
+- **Decided:** one 12-column Health atlas in the existing 164px-cell / five-row layout instead of a new engine or per-animation sheets; frames enlarged exactly 2x (nearest) from the 64x80 exports, boots centred on x=82, feet edge on row 162 (anchored by the feet, not the frame centre; the pole sits to her right so the frame centre is off her boots). Per-category differences go in data: `columns` in the JSON, Health-only CSS rules and `HERO_ONESHOT_FRAME_OVERRIDES` (display settings, not balance). The tests read each atlas's own column count.
+- **Timing consequence:** frame rates are unchanged (CONFIG), so Health attack and level-up now last 1.2 s (was 0.9 s) and the hurt block 1.7 s (was 1.0 s). `CANVAS_THUMP_DELAY_MS` (150 ms, shared by every category) was left alone; the new swing connects later, so the screen thump may land early. Not changed without Jeremy's say-so.
+- **Not done / deliberately deferred:** zombie (own atlas + defeat row + spore pop overlay) and raider wiring. Raider art stays unwired until a raider behaviour plan exists (habits still spawn zombies).
+- **Files:** `Assets/Heroes/anim/health.png|json`, `Assets/Heroes/health-head.png`, `css/heroSpotlight.css`, `js/config.js`, `test/heroArt.test.js`, `sw.js` (v455), finals in `Assets/Heroes/_source/realistic/anim/`.
+
 ## 2026-11-30 (category characters redo: one character per category in hero / zombie / raider versions; art rules from the Health nurse pilot) -- Claude app session, Fable 5.2; Jeremy picked each step
 
 - **Asked:** "revisit the hero sprites and animations to match our realistic design style ... each hero category needs a relevant character that will have a zombie version and a raider version."

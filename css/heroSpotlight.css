@@ -92,7 +92,7 @@
 
 /* ---- Hero ART (HERO_SPOTLIGHT_PLAN sub-session 4, 2026-10-25) ----------------------------
    Categories in CONFIG.HERO_ART_CATEGORIES draw their PixelLab atlas instead of the emoji block:
-   Assets/Heroes/anim/<category>.png, 9 cols x 5 rows of 164px cells (idle, attack, hurt, levelup,
+   Assets/Heroes/anim/<category>.png, 9 cols x 5 rows of 164px cells (Health, realistic redo 2026-11-30: 12 cols) (idle, attack, hurt, levelup,
    ko), character 128px facing right, feet on cell row 140 in every frame (test/heroArt.test.js).
    No card, ring or white box -- the sprite stands directly on the front-lane line. Same
    steps()-slid sheet technique as css/enemyAnim.css. */
@@ -125,6 +125,7 @@
 .hero-spotlight--atlas[data-category="creativity"] { --hero-fit: 1; }
 .hero-spotlight--atlas[data-category="financial"] { --hero-fit: 1; }
 .hero-spotlight--atlas[data-category="health"] { --hero-fit: 1; }
+.hero-spotlight--atlas[data-category="health"] { --hero-feet: 162px; } /* realistic redo 2026-11-30: Health atlas feet edge on row 162 (other atlases 140) */
 .hero-spotlight--atlas[data-category="lifestyle"] { --hero-fit: 1; }
 .hero-spotlight--atlas[data-category="other"] { --hero-fit: 1; }
 .hero-spotlight--atlas[data-category="relationships"] { --hero-fit: 1; }
@@ -153,12 +154,15 @@
 .hero-sprite[data-anim="levelup"] { --hero-oneshot-frames: 9; --hero-oneshot-fps: 10; }
 /* Every hurt animation (the one-shot on damage AND the attacked loop below) runs slower: CONFIG.HERO_HURT_FPS. */
 .hero-sprite[data-anim="hurt"] { --hero-oneshot-frames: 9; --hero-oneshot-fps: 7; }
-.hero-spotlight[data-category="financial"] .hero-sprite[data-anim="hurt"],
-.hero-spotlight[data-category="health"] .hero-sprite[data-anim="hurt"] { --hero-oneshot-frames: 7; }
+.hero-spotlight[data-category="financial"] .hero-sprite[data-anim="hurt"] { --hero-oneshot-frames: 7; }
+/* Health (realistic redo 2026-11-30): attack, hurt and levelup are 12 frames each; the sheet is 12 columns wide (1968px). KEEP IN SYNC with CONFIG.HERO_ONESHOT_FRAME_OVERRIDES. */
+.hero-spotlight[data-category="health"] .hero-sprite[data-anim="attack"],
+.hero-spotlight[data-category="health"] .hero-sprite[data-anim="hurt"],
+.hero-spotlight[data-category="health"] .hero-sprite[data-anim="levelup"] { --hero-oneshot-frames: 12; }
 /* hurtloop (2026-10-26): the hurt row LOOPS while the hero's zombie is attacking. Same row + frames as hurt, at the slower hurt speed (CONFIG.HERO_HURT_FPS). */
 .hero-sprite[data-anim="hurtloop"] { --hero-row: 2; --hero-oneshot-frames: 9; --hero-oneshot-fps: 7; } /* KEEP IN SYNC with CONFIG.HERO_HURT_FPS */
-.hero-spotlight[data-category="financial"] .hero-sprite[data-anim="hurtloop"],
-.hero-spotlight[data-category="health"] .hero-sprite[data-anim="hurtloop"] { --hero-oneshot-frames: 7; }
+.hero-spotlight[data-category="financial"] .hero-sprite[data-anim="hurtloop"] { --hero-oneshot-frames: 7; }
+.hero-spotlight[data-category="health"] .hero-sprite[data-anim="hurtloop"] { --hero-oneshot-frames: 12; }
 .hero-sprite-sheet {
     position: absolute;
     left: 0;
@@ -177,7 +181,8 @@
 .hero-spotlight[data-category="lifestyle"] .hero-sprite-sheet { background-image: url('../Assets/Heroes/anim/lifestyle.png'); }
 .hero-spotlight[data-category="lifestyle"] .hero-sprite { --hero-idle-frames: 7; }
 .hero-spotlight[data-category="health"] .hero-sprite-sheet { background-image: url('../Assets/Heroes/anim/health.png'); }
-.hero-spotlight[data-category="health"] .hero-sprite { --hero-idle-frames: 7; }
+.hero-spotlight[data-category="health"] .hero-sprite { --hero-idle-frames: 8; }
+.hero-spotlight[data-category="health"] .hero-sprite-sheet { width: 1968px; } /* 12 x 164 */
 .hero-spotlight[data-category="financial"] .hero-sprite-sheet { background-image: url('../Assets/Heroes/anim/financial.png'); }
 .hero-spotlight[data-category="financial"] .hero-sprite { --hero-idle-frames: 7; }
 .hero-spotlight[data-category="creativity"] .hero-sprite-sheet { background-image: url('../Assets/Heroes/anim/creativity.png'); }
@@ -293,6 +298,8 @@ li.hero-selected-list-item {
 .hero-notice-art[data-category="creativity"] .hero-sprite-sheet { background-image: url('../Assets/Heroes/anim/creativity.png'); }
 .hero-notice-art[data-category="financial"] .hero-sprite-sheet { background-image: url('../Assets/Heroes/anim/financial.png'); }
 .hero-notice-art[data-category="health"] .hero-sprite-sheet { background-image: url('../Assets/Heroes/anim/health.png'); }
+.hero-notice-art[data-category="health"] .hero-sprite-sheet { width: 1968px; } /* 12 x 164 (realistic redo 2026-11-30) */
+.hero-notice-art[data-category="health"] .hero-sprite[data-anim="levelup"] { --hero-oneshot-frames: 12; }
 .hero-notice-art[data-category="lifestyle"] .hero-sprite-sheet { background-image: url('../Assets/Heroes/anim/lifestyle.png'); }
 .hero-notice-art[data-category="relationships"] .hero-sprite-sheet { background-image: url('../Assets/Heroes/anim/relationships.png'); }
 .hero-notice-art[data-category="spirituality"] .hero-sprite-sheet { background-image: url('../Assets/Heroes/anim/spirituality.png'); }

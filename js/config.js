@@ -388,7 +388,7 @@ const CONFIG = {
         liveWeight: 2,
     },
     HERO_ONESHOT_FRAMES: 9,
-    HERO_ONESHOT_FRAME_OVERRIDES: { hurt: { financial: 7, health: 7 } },
+    HERO_ONESHOT_FRAME_OVERRIDES: { hurt: { financial: 7, health: 12 }, attack: { health: 12 }, levelup: { health: 12 } },
     // A routine level-up opens the spotlight on that hero (it plays `levelup`) when no hero is showing.
     // Hurt never opens it (damage ticks are frequent): it only plays on a hero that is already up.
     HERO_LEVELUP_AUTO_SHOW: true,
