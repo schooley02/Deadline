@@ -4,6 +4,18 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-12-01 (Raider Build A: rules core + item earn log; nothing wired) -- Claude app session, Opus 5.5 plan, Sonnet 5.5 build; Jeremy answered four questions
+
+- **Asked:** "Let's continue with Raider Build A." Built exactly the Build A scope of `docs/RAIDER_PLAN.md`; the game plays as before.
+- **Built:** `js/raiders.js` (pure: no State / CONFIG / DOM / clock / random): earn-log reconciler, theft pick, one-hour phase, routine / church damage split over any stretch of time, Break Habit outcomes, win-back with un-complete, run-end return, markers. `State.setPlayerInventory` now keeps `inventoryLog` in step (additive save field, no schema bump; `startNextRun` keeps the rows of kept items). `CONFIG.RAIDERS`: `BREAK_IN_MS` 60 min and `WIN_BACK_COMPLETIONS` 3 are the plan's STARTING VALUES (theory, balance-tuning process). `test/raiders.test.js` (52 tests). sw v456 -> v457 (+ js/raiders.js). Docs: RAIDER_PLAN, DATA_SCHEMA, ROADMAP, MECHANICS pointer, CLAUDE.md Doc Map.
+- **Decided (Jeremy):** (1) Build A stops at rules + log; the game stays as today until Build B (a theft with no raider on screen would just look like an item vanishing). (2) **While she holds an item the church takes no damage, but her hits STILL damage the routine** ("a well built routine will get punished by the pieces that aren't working consistently"); with nothing to steal, church and routine as today. Routine damage ends at the hour mark when she steals. (3) Using your last item mid-hour makes her hit the church from that moment. (4) An Earned Sick Day (any `notForSale` row) is never stolen; she takes the newest shop-sold item instead.
+- **Found:** the "inside the base after 1 hour damages the routine" line in MECHANICS was never a separate step: every overdue hit damages church and routine from arrival (`js/loop.js`, `Damage.applyOfflineDamage`). RAIDER_PLAN open question 3 is closed by decision (2).
+- **Why the log lives in the setter:** eight places change the inventory (shop buy, Use, level perk, village drop, goal reward, three day tokens, run carryover); one reconcile inside `setPlayerInventory` covers them all and cannot drift. A used item drops the NEWEST row of its id, which also matches "she takes the newest".
+- **Rejected:** logging at each call site (eight edits, easy to miss one); a separate stored timestamp per unit beyond `{ id, at }`; stealing goal rewards.
+- **Balance risk unchanged:** holding any cheap item still shields the church from habits (the routine still takes hits now). Look at it first in the Build E tuning pass.
+
+---
+
 ## 2026-12-01 (raider behaviour plan: habits as raiders; theft instead of church damage, field markers, Break Habit bushes, win-back) -- Claude app session, Fable 5.2 then Opus 5.5; Jeremy decided each rule
 
 - **Asked:** "Can we work on the Raider plan so I can finish the artwork?" Plan only; no game code, no balance number and no art changed.

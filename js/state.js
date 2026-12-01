@@ -170,7 +170,19 @@ const State = (() => {
     // The one way DOWN: a dev Reset Game forgets the Memorial's marks too (script.js handleConfirmReset), like bestRoutineSlots.
     const resetBestVillageTiers = () => { bestVillageTiers = {}; bestMemorialStage = 0; };
     const getPlayerInventory = () => playerInventory;
-    const setPlayerInventory = (obj) => { playerInventory = obj; };
+    // Earn log (Raider Build A, 2026-12-01, docs/RAIDER_PLAN.md "Data"): `inventory` is only counts, so "the most recently earned item"
+    // needs an order. `inventoryLog` = [{ id, at }] oldest first, one row per held unit. It is kept in step INSIDE the setter, so every
+    // way an item arrives or leaves (shop buy, level perk, village drop, goal reward, Use, tokens, run carryover) is covered without
+    // touching those call sites. `atMs` stamps rows added by this call (default now; null = unknown, used when restoring a save).
+    let inventoryLog = [];
+    const setPlayerInventory = (obj, atMs) => {
+        playerInventory = obj;
+        if (typeof Raiders !== 'undefined') {
+            inventoryLog = Raiders.reconcileLog(inventoryLog, obj, atMs === undefined ? Date.now() : atMs);
+        }
+    };
+    const getInventoryLog = () => inventoryLog;
+    const setInventoryLog = (log) => { inventoryLog = (typeof Raiders !== 'undefined') ? Raiders.sanitizeLog(log) : []; };
     const getSickDayDate = () => sickDayDate;
     const setSickDayDate = (d) => { sickDayDate = d; };
     const getPushbackUses = () => pushbackUses;
@@ -444,6 +456,8 @@ const State = (() => {
             playerLevel: getPlayerLevel(),
             playerPoints: getPlayerPoints(),
             inventory: getPlayerInventory(),
+            // Additive (no schema bump): the earn order of the held items. Reconciled here so a save never carries a log that disagrees with the counts.
+            inventoryLog: (typeof Raiders !== 'undefined') ? Raiders.reconcileLog(inventoryLog, getPlayerInventory(), null) : [],
             sickDayDate: getSickDayDate(),
             pushbackUses: getPushbackUses(),
             anytimeCreditUses: getAnytimeCreditUses(),
@@ -614,7 +628,10 @@ const State = (() => {
         setPlayerPoints(save.playerPoints || 0);
         // Shop inventory. The v3→v4 migration seeds {} on older saves, but guard
         // here too (non-object / absent) so a malformed save can never crash boot.
-        setPlayerInventory((save.inventory && typeof save.inventory === 'object') ? save.inventory : {});
+        // The earn log goes in FIRST so the setter only has to fill gaps; an older save has no log, so its items get
+        // `at: null` (unknown), ordered by item id.
+        setInventoryLog(save.inventoryLog);
+        setPlayerInventory((save.inventory && typeof save.inventory === 'object') ? save.inventory : {}, null);
         // Sick Day (frozen-slots sub-session 5, 2026-07-19). The v6→v7
         // migration seeds null on older saves, but guard here too (any
         // non-string, e.g. malformed data) so a bad save can never crash boot.
@@ -1500,7 +1517,7 @@ const State = (() => {
         getBestRoutineSlots, setBestRoutineSlots, slotsForLevel,
         getBestVillageTiers, setBestVillageTiers, resetBestVillageTiers, getBestMemorialStage, raiseBestMemorialStage,
         getBestPlayerLevel, resetBestPlayerLevel,
-        getPlayerInventory, setPlayerInventory,
+        getPlayerInventory, setPlayerInventory, getInventoryLog, setInventoryLog,
         getSickDayDate, setSickDayDate,
         getPushbackUses, setPushbackUses,
         getAnytimeCreditUses, setAnytimeCreditUses,

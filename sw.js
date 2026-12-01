@@ -15,7 +15,7 @@
  * edited CSS/JS) so returning users pick up the update instead of serving a
  * stale cached shell forever — the whole point of a version string here.
  */
-const CACHE_NAME = 'deadline-shell-v456';
+const CACHE_NAME = 'deadline-shell-v457';
 
 const APP_SHELL = [
     './',
@@ -114,6 +114,7 @@ const APP_SHELL = [
     'js/pushback.js',
     'js/notNeeded.js',
     'js/shop.js',
+    'js/raiders.js', // pure raider rules + item earn log (2026-12-01, Raider Build A)
     'js/baseModel.js',
     'js/frozenSlots.js',
     'js/habits.js',

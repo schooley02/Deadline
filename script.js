@@ -4519,12 +4519,15 @@ document.addEventListener('DOMContentLoaded', () => {
     function startNextRun() {
         const carried = RunCarryover.openTasksToCarry(State.getActiveItems()).map(RunCarryover.detachForNewRun);
         const keptInventory = RunCarryover.inventoryToKeep(State.getPlayerInventory(), CONFIG.SHOP_ITEMS);
+        // Kept items keep their place in the earn order (Raider Build A); initGame empties the inventory and with it the log.
+        const keptLog = State.getInventoryLog().filter(e => keptInventory[e.id]);
         // Carried tasks keep their ids, so the counter must not restart below them (sub-tasks point
         // at their parent by id, and a reused id would collide with a new item).
         const idCounter = State.getItemIdCounter();
         if (typeof Persistence !== 'undefined') Persistence.clear();
         initGame();
         if (carried.length) State.setItemIdCounter(idCounter);
+        State.setInventoryLog(keptLog);
         State.setPlayerInventory(keptInventory);
         const deps = stateDeps();
         carried.forEach(item => {

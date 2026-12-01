@@ -1,6 +1,6 @@
 # Raider plan (habits as raiders)
 
-DESIGNED 2026-12-01 (Fable 5.2, Claude app; Jeremy picked each step). NOT BUILT. No game code, no balance number and no art changed by this doc.
+DESIGNED 2026-12-01 (Fable 5.2, Claude app; Jeremy picked each step). **Build A (rules core) BUILT 2026-12-01** (`js/raiders.js`, the inventory earn log in State, `CONFIG.RAIDERS`; Sonnet 5.5): pure rules + data only, NOTHING in the game calls it yet and nothing visible changed. Builds B-E are NOT built.
 Builds on the 2026-11-17 design (logged in DECISIONS 2026-11-30 "Also recorded here") and the art rules in ART_STYLE "Category characters, realistic redo".
 Read with `docs/MECHANICS.md` "Habits: Positive & Negative" and "Overdue Damage", `docs/NEGATIVE_HABITS_PLAN.md`, `docs/ECONOMY.md` (held inventory) and `docs/DAILY_RECORD_PLAN.md`.
 
@@ -26,7 +26,7 @@ From 2026-12-01 **(Jeremy)**:
 
 8. **The taunt plays only when she wins** (she just stole). When the habit is completed she goes straight to the run. No "driven off" animation.
 9. **Build Habit past its time:** she spends up to one hour at the church trying to break in (the two-thrust attack). At the one-hour mark she steals, taunts and runs. Completing the habit inside that hour drives her off with nothing lost.
-10. **Church damage in that hour:** none while you hold an item (the theft is the penalty). With nothing to steal she damages the church the way a habit does today.
+10. **Church damage in that hour:** none while you hold an item (the theft is the penalty). With nothing to steal she damages the church the way a habit does today. **Her hits still damage the routine the habit belongs to, item held or not (Jeremy 2026-12-01, Build A: "a well built routine will get punished by the pieces that aren't working consistently"); routine damage ends at the hour mark when she steals.** Worked out in `Raiders.damageWindows`.
 11. **When she is driven off she drops her loot sack** and it stays on the field where she was completed, so a past day shows at a glance how the habits went.
 12. **The sack is a ground object only.** She is never drawn carrying it. A shared drop effect starts behind her body at hip height on the first run frame, falls, lands and settles, then rests as a still. Judge it in a mock beside the nurse's run; the fallback is a per-raider "drop" one-shot drawn in PixelLab (one extra animation per category, the other five untouched).
 13. **Break Habit raiders hide in bushes on the right side of the lane.** Each one gets her own bush, spread out so each can be tapped. She does not park beside the church any more (supersedes the 2026-10-13 "parks idle beside the base" position).
@@ -35,6 +35,8 @@ From 2026-12-01 **(Jeremy)**:
 16. **Categories without raider art yet keep their existing artwork as a placeholder** and follow the raider rules; each switches to its raider when that category is drawn.
 17. **A miss still costs points on top of the theft** (Build Habit missed, Break Habit indulged), unchanged from today.
 18. **Break Habit indulged with nothing to steal:** points loss only, as today, and no church damage. With an empty inventory every habit behaves exactly as it does today, and an honest "I indulged" can never end a run. Marker: the empty crate by the bush.
+19. **If you use your last item mid-hour, she starts damaging the church from that moment** (Jeremy 2026-12-01): what you hold at each moment decides it, and at the hour mark with nothing to steal she simply keeps attacking as a habit does today.
+20. **Goal rewards cannot be stolen** (Jeremy 2026-12-01): an Earned Sick Day (and any `notForSale` row) is never taken; she takes the newest shop-sold item instead. Stealable = a held consumable that is sold in the shop.
 
 ## Markers left on the field
 
@@ -96,8 +98,8 @@ Carried over unchanged **(proposed)**: streak fire, the priority outline, the se
 
 ## Data (additive only; proposed)
 
-- **Inventory order.** `inventory` is `{ shopItemId: heldCount }` and keeps no order, so "most recently earned" needs a small earn log: `inventoryLog: [{ id, at }]`, pushed on every buy / perk / village drop, popped on use.
-- **Stolen items** on the habit definition: `stolen: [{ itemId, at, progress }]` (oldest first; a completion advances the oldest entry; at 3 the item returns to `inventory`).
+- **Inventory order (BUILT, Build A).** `inventory` is `{ shopItemId: heldCount }` and keeps no order, so "most recently earned" has a log: root save `inventoryLog: [{ id, at }]`, one row per held unit, oldest first. It is kept in step INSIDE `State.setPlayerInventory` (`Raiders.reconcileLog`), so every way an item arrives or leaves is covered with no call-site changes: a gain appends the newest rows, a use / loss drops the NEWEST rows of that id. `at` = ms, or `null` when unknown (an old save with no log is filled in item-id order). A new run empties it with the inventory; `startNextRun` keeps the rows of kept (`keptAcrossRuns`) items. Additive, no schema bump. Saved by `getPersistableState`, restored before the inventory.
+- **Stolen items** (rules BUILT in `Raiders.addStolen / advanceWinBack / undoWinBackStep`; NOT yet stored on the habit, Build B wires it) on the habit definition: `stolen: [{ itemId, at, progress }]` (oldest first; a completion advances the oldest entry; at 3 the item returns to `inventory`).
 - **Run end:** the held inventory already resets with the run, so stolen items are lost with it unless the item is `keptAcrossRuns` (those return to the player).
 - **Daily record:** `raid` = `{ kept, stolen, hit, back }` counts, plus `marks: [{ habitId, kind: 'sack' | 'crate' | 'shield', x, lane }]` so past days can draw the markers. Old days have no field and read as empty.
 - **Un-completing** a habit takes back that day's win-back step; if that step had returned an item, the item goes back to the raider.
@@ -121,7 +123,7 @@ All shared pieces follow the art rules: muted and weathered, raiders own red and
 
 ## Build order (one build per session)
 
-- **Build A, rules core:** pure `js/raiders.js` (theft pick, one-hour resolve, win-back, catch-up), the inventory earn log, tests. Nothing visible changes.
+- **Build A, rules core: BUILT 2026-12-01 (Sonnet 5.5).** Pure `js/raiders.js` (`reconcileLog`, `pickStolen` / `hasStealable` / `steal`, `evaluateBuildHabit` for the phase at any moment, `damageWindows` for the routine / church damage split over any stretch of time (live tick and away catch-up share it, so the result never depends on the game being open), `breakHabitOutcome`, `addStolen` / `advanceWinBack` / `undoWinBackStep` / `completionsLeft` / `returnedAtRunEnd`, `buildHabitMarker`), the inventory earn log in State, `CONFIG.RAIDERS` (`BREAK_IN_MS` 60 min, `WIN_BACK_COMPLETIONS` 3), `test/raiders.test.js` (52 tests). Nothing visible changes and no loop / damage / habit code was touched. **Build B must:** call `evaluateBuildHabit` / `damageWindows` from `js/loop.js` and the two catch-up paths in `js/damage.js` (church hit only when `churchMs`, routine hit when `routineMs`), store `stolen` and the day's `raid` step on the habit, record the theft event, and make the theft call `Raiders.steal` then `State.setPlayerInventory(result.newInventory)`.
 - **Build B, Build Habit raiders:** the Health raider atlas, the behaviour table above for Build Habits, sack drop effect, taunt and run, item badge, notices.
 - **Build C, markers:** sack / crate / shield on the lane, the daily record `raid` field, markers on past days, tap to open the habit.
 - **Build D, Break Habit bushes:** bushes on the right, rustle, the indulged / avoided outcomes.
@@ -131,5 +133,5 @@ All shared pieces follow the art rules: muted and weathered, raiders own red and
 
 1. **Shield design** for the nothing-to-steal marker.
 2. **Sack drop:** shared effect or the per-raider PixelLab one-shot (decide from the mock).
-3. **Routine health:** MECHANICS says an enemy inside the base after one hour damages its routine. Check what is built, and whether a habit raider still does this or the theft replaces it.
+3. ~~**Routine health**~~ **RESOLVED 2026-12-01 (Build A):** that "inside the base after 1 hour" rule was never built as a separate step: every overdue hit damages the church AND the owning routine from arrival (`js/loop.js`, `Damage.applyOfflineDamage`). Jeremy's call: a raider keeps damaging the routine (not the church) while she holds an item hostage, until she steals at the hour mark.
 4. **Zombies:** goo explosion vs fall-and-stay is still open and separate from this plan.

@@ -107,7 +107,7 @@ A shop consumable (200 pts, held-inventory exponential pricing like repair kits 
 
 ## Habits: Positive & Negative
 
-- **PLANNED (NOT BUILT) 2026-12-01: habits become raiders** -- see `docs/RAIDER_PLAN.md`. Once built, a missed habit steals an item instead of damaging the church (damage only with nothing to steal), Break Habit lurkers hide in bushes on the right instead of parking by the base, and "habits render smaller" is dropped. The rules below describe the game as built today.
+- **PLANNED 2026-12-01: habits become raiders** -- see `docs/RAIDER_PLAN.md` (Build A, the pure rules + item earn log, is built in `js/raiders.js` but NOT wired: the game still behaves as described below). Once built, a missed habit steals an item instead of damaging the church (damage only with nothing to steal), Break Habit lurkers hide in bushes on the right instead of parking by the base, and "habits render smaller" is dropped. The rules below describe the game as built today.
 
 - Positive habit completed, or negative habit avoided → earn points.
 - Negative habit indulged, or positive habit missed → lose points. Points CAN go negative.

@@ -1094,6 +1094,14 @@ const CONFIG = {
     MOOD: {
         AVATAR_ART_READY: false,
     },
+    // Raiders (habits as raiders; docs/RAIDER_PLAN.md, Build A 2026-12-01). STARTING VALUES, THEORY: change only through the balance-tuning
+    // process and log old -> new in DECISIONS. BREAK_IN_MS: how long a Build Habit raider attacks the church past the habit's time before
+    // she steals (reuses the old "gets inside the base after 1 hour" point). WIN_BACK_COMPLETIONS: completions of that habit (not in a row)
+    // that return a stolen item. js/raiders.js reads both; nothing in the game calls it until Build B.
+    RAIDERS: {
+        BREAK_IN_MS: 60 * 60 * 1000,
+        WIN_BACK_COMPLETIONS: 3,
+    },
     // Journal (docs/JOURNAL_PLAN.md; Build A 2026-11-13). UX dials, not balance numbers (a note earns nothing). MAX_CHARS: the longest note.
     // TIMER_NOTE_MIN_MS: a timer stop shorter than this does not ask for a note. RECENT_ON_ITEM: how many earlier notes an item or routine
     // window lists.
