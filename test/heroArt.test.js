@@ -273,3 +273,18 @@ describe('Health realistic redo atlas (2026-11-30)', () => {
         expect(HeroSpotlight.oneShotMs('hurt', 'health', CONFIG)).toBe(Math.round(12 / CONFIG.HERO_HURT_FPS * 1000));
     });
 });
+
+describe('Health hover cue (2026-12-01)', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const hero = fs.readFileSync(path.join(__dirname, '..', 'css', 'heroSpotlight.css'), 'utf8');
+    const status = fs.readFileSync(path.join(__dirname, '..', 'css', 'enemyStatus.css'), 'utf8');
+    test('Health hero glows + shows a ground ring on hover, only while active', () => {
+        expect(hero).toMatch(/\.hero-spotlight--atlas\[data-category="health"\]\.active:hover \.hero-sprite\s*\{[^}]*drop-shadow/);
+        expect(hero).toMatch(/\[data-category="health"\]\.active:hover::before\s*\{\s*opacity:\s*1/);
+    });
+    test('zombies (and later raiders) keep the generic .enemy:hover glow and ring', () => {
+        expect(status).toMatch(/\.enemy:hover > \.enemy-sprite/);
+        expect(status).toMatch(/\.enemy:hover \.enemy-ring/);
+    });
+});

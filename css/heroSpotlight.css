@@ -303,3 +303,32 @@ li.hero-selected-list-item {
 .hero-notice-art[data-category="lifestyle"] .hero-sprite-sheet { background-image: url('../Assets/Heroes/anim/lifestyle.png'); }
 .hero-notice-art[data-category="relationships"] .hero-sprite-sheet { background-image: url('../Assets/Heroes/anim/relationships.png'); }
 .hero-notice-art[data-category="spirituality"] .hero-sprite-sheet { background-image: url('../Assets/Heroes/anim/spirituality.png'); }
+
+/* ---- Health hero hover (2026-12-01, Jeremy: the Health hero gets the same hover as the zombies) ----
+   Same cue as css/enemyStatus.css `.enemy:hover`: white glow around the figure + a bright pulsing ground ring under the feet.
+   Only while the spotlight is up (.active = pointer-events on). The box is overflow:hidden, so the ring is a short 8px ellipse
+   kept fully inside the box (feet are on row 162 of 164). */
+.hero-spotlight--atlas[data-category="health"]::before {
+    content: "";
+    position: absolute;
+    left: 16%;
+    width: 68%;
+    bottom: 0;
+    height: 8px;
+    box-sizing: border-box;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    z-index: -1;
+}
+.hero-spotlight--atlas[data-category="health"].active:hover::before { opacity: 1; }
+.hero-spotlight--atlas[data-category="health"].active:hover .hero-sprite {
+    filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px rgba(255, 255, 255, 0.9));
+}
+@media (prefers-reduced-motion: no-preference) {
+    body:not(.fx-reduced):not(.fx-off) .hero-spotlight--atlas[data-category="health"].active:hover::before {
+        animation: ring-pulse 1s steps(4) infinite alternate;
+    }
+}
