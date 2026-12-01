@@ -13,6 +13,7 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 - **Why the log lives in the setter:** eight places change the inventory (shop buy, Use, level perk, village drop, goal reward, three day tokens, run carryover); one reconcile inside `setPlayerInventory` covers them all and cannot drift. A used item drops the NEWEST row of its id, which also matches "she takes the newest".
 - **Rejected:** logging at each call site (eight edits, easy to miss one); a separate stored timestamp per unit beyond `{ id, at }`; stealing goal rewards.
 - **Balance risk unchanged:** holding any cheap item still shields the church from habits (the routine still takes hits now). Look at it first in the Build E tuning pass.
+- **Sack drop pick (Jeremy, later the same session):** after the Sack Drop Mock (code-drawn sack, the Health raider's real run frames pulled from PixelLab through the object zip endpoint) he is happy with the SHARED drop effect for now ("good for now"). Sources in `Assets/Heroes/_source/realistic/raider_shared/`. Nothing wired. Still to do before Build B: redraw the fall frames by hand, and re-check the effect on the next category's raider.
 
 ---
 

@@ -113,7 +113,7 @@ Carried over unchanged **(proposed)**: streak fire, the priority outline, the se
 
 | Piece | Form | Status |
 |---|---|---|
-| Loot sack | Still + drop effect (overlay, like the spore pop) | To draft; judge in a mock with the nurse's run |
+| Loot sack | Still + drop effect (overlay, like the spore pop) | Shared effect PICKED for now (2026-12-01 mock); code-drawn draft in `_source/realistic/raider_shared/`, final frames to be redrawn |
 | Empty supply crate | Still | To draft |
 | Raider shield with arrows | Still | PLACEHOLDER until the shield design is decided |
 | Bush | Still, front layer; rustle by a short strip or a CSS shake | To draft |
@@ -132,6 +132,6 @@ All shared pieces follow the art rules: muted and weathered, raiders own red and
 ## Open questions
 
 1. **Shield design** for the nothing-to-steal marker.
-2. **Sack drop:** shared effect or the per-raider PixelLab one-shot (decide from the mock).
+2. ~~**Sack drop**~~ **PICKED FOR NOW 2026-12-01 (Jeremy, after the mock): the SHARED effect.** Mock: artifact "Sack Drop Mock" (the Health raider's real run frames + a code-drawn sack); sources `Assets/Heroes/_source/realistic/raider_shared/` (`sack_sheet_6f_20x16.png`: tumble x3, land squash, hop, rest; `dust_sheet_3f_12x6.png`). Timing: starts on her first run frame behind her hip, falls about 230 ms keeping about 90% of her run speed, skids up to 9 px, squash, one 3 px hop, squash, rest; contact shadow falls left. The fall frames are rotated / squashed copies of one drawing, so redraw them by hand (PixelLab) before wiring. Re-check against the next category's raider; the per-raider PixelLab one-shot stays the fallback.
 3. ~~**Routine health**~~ **RESOLVED 2026-12-01 (Build A):** that "inside the base after 1 hour" rule was never built as a separate step: every overdue hit damages the church AND the owning routine from arrival (`js/loop.js`, `Damage.applyOfflineDamage`). Jeremy's call: a raider keeps damaging the routine (not the church) while she holds an item hostage, until she steals at the hour mark.
 4. **Zombies:** goo explosion vs fall-and-stay is still open and separate from this plan.
