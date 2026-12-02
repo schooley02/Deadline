@@ -4,6 +4,18 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-12-02 (Career trio stills: office worker hero / zombie / raider; art only) -- Claude app session, Fable 5.2; Jeremy picked every step
+
+- **Asked:** "Lets start on the Career Trio artwork next."
+- **Character size rule (Jeremy: "yes to the rule"):** one pixel size for every character, shown at exactly 2x; adult height band 54 to 62 art px; height differences come from legs and torso, not the head; nobody taller than the church door (about 72 art px). **Why:** the first Career drafts were 78 art px and made the nurse "look like a child"; a mock against `base_100.png` showed that size filling the doorway. **Rejected:** redrawing the nurse and all her animations at the bigger size; scaling the big drafts down (mixed pixel sizes).
+- **Career concept = office worker** (over construction worker, businesswoman). Hero: shirt with rolled sleeves, loosened blue tie at the neck, lanyard, hand-carried briefcase, umbrella sheathed on his back, coffee cup. **Rejected by Jeremy, with his reasons:** blue sport coat ("looks less like he is a struggling survivor"); one-shoulder strap ("looks like a purse"); cross-body strap (the tie stops reading as a tie, "which hurts the overall character design"); tie as a headband; coffee as the attack. Umbrella = weapon, and opened as the shield when hit (his pick). Attack handling (set the briefcase down vs a strap only in the attack) is NOT decided.
+- **Zombie fungus rule (Jeremy: fungus "looks like goo and not like what the lab building and the nurse has. we need to make it consistent across all category zombie art"):** fungus is always stamped from the shared pod kit (`fungus_kit.py`, the nurse's four greens) with a glow, never drawn by PixelLab.
+- **Career zombie:** no coffee cup; the fungus glues his hand to the briefcase handle so he cannot let go, and the briefcase is his smashing weapon (Jeremy's idea); small pods on the shirt and leg (his ask).
+- **Career raider:** standard black armor, umbrella turned into a spear, briefcase on his back ("since he might loot something"), red tie worn over the chest plate (PixelLab edit T4, after a code-drawn tie "looks terrible").
+- **Not changed:** no game code, no balance numbers.
+
+---
+
 ## 2026-12-01 (Raider Build A: rules core + item earn log; nothing wired) -- Claude app session, Opus 5.5 plan, Sonnet 5.5 build; Jeremy answered four questions
 
 - **Asked:** "Let's continue with Raider Build A." Built exactly the Build A scope of `docs/RAIDER_PLAN.md`; the game plays as before.
