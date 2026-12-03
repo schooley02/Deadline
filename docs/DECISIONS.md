@@ -4,6 +4,23 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-12-03 (Career trio ANIMATED in PixelLab: office worker hero / zombie / raider; art only, nothing wired) -- Claude app session, Fable 5.2, 2026-12-02 afternoon to 2026-12-03; Jeremy approved every animation
+
+- **Asked:** animate the Career trio in PixelLab, hero first, with the Health nurse trio as the pattern; show each animation for feedback before the next.
+- **Sets (frames):** hero idle 24 / attack 23 / hurt 8 / ko 10 / level up 17; zombie idle 8 / walk 12 / attack 10 / defeat 12; raider idle 22 / sneak walk 8 / attack 13 / taunt 14 / run 8. Saved on the three PixelLab Objects and as strips in `Assets/Heroes/_source/realistic/anim/`. Details: ART_STYLE "Career office-worker sets".
+- **Standing rules Jeremy set this session:** every animation is made in PixelLab and saved to the Object for his frame-by-frame touch-up, never by shifting pixels in code; the tie stays visible in every frame; hero attacks do not loop; zombie spores glow at the Lab's colour and brightness with the soft halo on every frame of every zombie animation; no spores on a zombie's face; a zombie walk is a lurch, not a walk cycle, and a carried prop swings with it.
+- **Code exceptions he approved, each by eye:** still props laid from a PixelLab-drawn sprite (hero cup and case); the raider's upright spear and gripping hand pinned in idle and taunt ("can you keep the spear from moving?", then "his hand is sliding up and down the spear shaft"); one fixed PixelLab-drawn 60 px spear laid into the raider attack ("lets try option 1", then "this looks good") because PixelLab stretched the spear from 55 to 72 px. **Rejected:** carrying the zombie's arm and briefcase in code for the walk (he chose the all-PixelLab arm); a fixed spear in the raider run (not needed; he accepted PixelLab's 55 to 59 px).
+- **Zombie walk:** the briefcase swings back with the lurch ("right now it looks like it is stuck to his side"). **Rejected:** flat face redraws ("the face lost a lot of it's detail"); a forward swing (PixelLab moved the case to the other hand).
+- **Zombie attack:** swing the briefcase across his body into something in front of him, looping, body and face in it. After four versions he kept v2 "for now" with known flaws (ART_STYLE lists them). **Rejected:** the first version ("that doesn't look right"; its leg spores jumped around), a snarl face ("I don't like this face"), versions where the case changed hands.
+- **Zombie defeat:** he ends lying flat with the briefcase on its side next to him and his hand still holding it, "because those spore glue".
+- **Raider idle:** spear upright with its tip on the ground while he sips coffee from the other hand, like the hero (his idea, replacing a spear-low idle whose "arms and torso don't move together in the right order"); breathing drawn by PixelLab, not stepped copies ("it looks copy and pasted"); longer pause between sips.
+- **Raider moving animations:** from the locked still, spear low in both hands, no coffee ("I agree continue").
+- **Raider run:** 8 frames instead of the nurse raider's 6, so the shoulders, torso and arms can work ("as if running while holding the spear"); he picked the mild shoulder roll (v2) over the full twist (v3); the tie blows back over his shoulder; he picked the big flag-like flap (v5) but slowed to one flap per cycle (v7, "that's good").
+- **Not decided / left for his touch-up:** the zombie attack's flaws; four leftover idle drafts on the hero Object (delete or keep); the hero's level-up group name ("level up" vs "levelup").
+- **Not changed:** no game code, no balance numbers, no service worker version (still v457).
+
+---
+
 ## 2026-12-02 (Career trio stills: office worker hero / zombie / raider; art only) -- Claude app session, Fable 5.2; Jeremy picked every step
 
 - **Asked:** "Lets start on the Career Trio artwork next."
