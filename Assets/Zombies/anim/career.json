@@ -3,36 +3,37 @@
   "image": "career.png",
   "frameWidth": 180,
   "frameHeight": 180,
+  "columns": 12,
   "characterSize": 128,
   "facing": "left",
-  "feetY": 152,
+  "feetY": 154,
   "bodyBox": {
-    "left": 50,
-    "top": 28,
-    "right": 135,
-    "bottom": 152
+    "left": 38,
+    "top": 32,
+    "right": 149,
+    "bottom": 153
   },
   "animations": {
     "walk": {
       "row": 0,
-      "frames": 9,
+      "frames": 12,
       "loop": true
     },
     "idle": {
       "row": 1,
-      "frames": 7,
+      "frames": 8,
       "loop": true
     },
     "attack": {
       "row": 2,
-      "frames": 9,
+      "frames": 10,
       "loop": true
     },
     "death": {
       "row": 3,
-      "frames": 9,
+      "frames": 12,
       "loop": false
     }
   },
-  "source": "PixelLab exports in anim/_source/ (rotation rows dropped)"
+  "source": "2026-12-05 realistic redo: Jeremy's touched-up PixelLab exports (64x64 frames, drawn facing right; copies in Assets/Heroes/_source/realistic/anim/career_zombie_*_64x64.png) mirrored to face left, enlarged exactly 2x (nearest) at x+26 / y+28 in 180px cells (feet edge on row 154), rows walk,idle,attack,death. 12 columns (2160px wide), not 9. Spore pop on the attack starts at frame 7 (the briefcase thrust, 60% of the loop): css enemy-spore-pop-career."
 }

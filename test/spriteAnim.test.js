@@ -172,10 +172,12 @@ describe('assets, CSS and CONFIG stay in agreement', () => {
         });
     });
 
-    test('Health death plays 12 frames at 12 fps (1000 ms); others keep 750 ms', () => {
+    test('Health and Career deaths play 12 frames at 12 fps (1000 ms); others keep 750 ms', () => {
         const hz = makeEnemy(); hz.className = 'enemy zombie-sprite zombie-health has-anim-sprite';
-        const cz = makeEnemy(); cz.className = 'enemy zombie-sprite zombie-career has-anim-sprite';
+        const kz = makeEnemy(); kz.className = 'enemy zombie-sprite zombie-career has-anim-sprite';
+        const cz = makeEnemy(); cz.className = 'enemy zombie-sprite zombie-creativity has-anim-sprite';
         expect(SpriteAnim.playDeath(hz)).toBe(1000);
+        expect(SpriteAnim.playDeath(kz)).toBe(1000);
         expect(SpriteAnim.playDeath(cz)).toBe(750);
     });
 
@@ -185,7 +187,11 @@ describe('assets, CSS and CONFIG stay in agreement', () => {
         expect(sprite.querySelectorAll('.enemy-spore-pop').length).toBe(1);
         SpriteAnim.attach(el, 128);
         expect(sprite.querySelectorAll('.enemy-spore-pop').length).toBe(1);
-        expect(css).toMatch(/\.enemy\.zombie-health\.enemy-at-base:not\(\.enemy-dying\)[^{]*\.enemy-spore-pop\s*\{[^}]*display:\s*block;[^}]*animation:\s*enemy-spore-pop calc\(var\(--n-attack\) \/ 8 \* 1s\) linear infinite/);
+        // every zombie pops on its attack (2026-12-05); Career has its own timing (briefcase thrust = frame 7 of 10)
+        expect(css).toMatch(/\n\.enemy\.enemy-at-base:not\(\.enemy-dying\)[^{]*\.enemy-spore-pop\s*\{[^}]*display:\s*block;[^}]*animation:\s*enemy-spore-pop calc\(var\(--n-attack\) \/ 8 \* 1s\) linear infinite/);
+        expect(css).toMatch(/\.enemy\.zombie-career\.enemy-at-base:not\(\.enemy-dying\)[^{]*\.enemy-spore-pop\s*\{\s*animation-name:\s*enemy-spore-pop-career;/);
+        const kf = css.match(/@keyframes enemy-spore-pop-career \{([\s\S]*?)\n\}/)[1];
+        expect(kf).toMatch(/\n\s*60%\s*\{ opacity: 1;[^}]*steps\(7, jump-none\)/);
         expect(css).toMatch(/\.enemy\.enemy-at-base \.enemy-sprite-sheet\s*\{[^}]*animation-name:\s*enemy-sprite-run-attack;/);
         expect(css).toMatch(/@keyframes enemy-sprite-run-attack/);
         expect(css).toMatch(/\.fx-off \.enemy-spore-pop\s*\{\s*display:\s*none !important/);

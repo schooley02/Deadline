@@ -15,7 +15,7 @@
  * DOM added to an enemy:
  *   <div class="enemy-sprite" style="--sprite-scale:1">      (fixed-size window)
  *     <div class="enemy-sprite-sheet"></div>                 (atlas, slid by steps())
- *     <div class="enemy-spore-pop"></div>                    (effect overlay; css shows it on the attack, Health only so far)
+ *     <div class="enemy-spore-pop"></div>                    (effect overlay; css shows it on every zombie's attack since 2026-12-05)
  *   </div>
  *   <span class="enemy-ring"></span>                         (ground ring: selected / started / family)
  * and the `has-anim-sprite` class on the enemy (hides the static fallback
@@ -95,7 +95,7 @@ const SpriteAnim = (() => {
     // Health (realistic redo 2026-11-30) has a 12-frame defeat: --n-death in css/enemyAnim.css, `death.frames` in its
     // atlas JSON (test/spriteAnim.test.js ties the three together). Same fps, so it plays for frames / 12 s.
     const DEATH_FRAMES = 9;
-    const DEATH_FRAMES_BY_CATEGORY = { health: 12 };
+    const DEATH_FRAMES_BY_CATEGORY = { health: 12, career: 12 }; // career: realistic redo 2026-12-05
     const DEATH_FPS = 12;
     const DEATH_MS = Math.round(DEATH_FRAMES / DEATH_FPS * 1000);
 

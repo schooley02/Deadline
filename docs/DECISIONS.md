@@ -4,6 +4,13 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-12-05 (Career ZOMBIE wired + spore pop on every zombie's attack) -- Claude app session, Opus 5.5, same day as the hero
+
+- **Asked:** wire the touched-up Career zombie (idle 8 / walk 12 / attack 10 / defeat 12, 64x64); Jeremy: "yes to all zombies using the spore pop for all attacks".
+- **Atlas:** `Assets/Zombies/anim/career.png` 12 columns x 4 rows of 180px (2160x720), mirrored to face left, exactly 2x, feet edge row 154 (same build as Health 2026-11-30). Margins re-measured (left 0.094 / right 0.031, feet inset 0.406); the cartoon `--dy-*` correction removed (feet now exact). Defeat 12 frames = 1.0 s (`DEATH_FRAMES_BY_CATEGORY.career`). Attack and walk keep the shared enemy fps (attack 8 fps = 1.25 s loop), like Health's zombie.
+- **Spore pop for every zombie:** the css show rule is now `.enemy.enemy-at-base:not(.enemy-dying):not(.time-preview-ghost) .enemy-spore-pop` (was Health-only). Career pops on the briefcase thrust (attack frame 7 of 10 -> own keyframes `enemy-spore-pop-career`, 60% to the end of the loop; `--pop-x: 18px; --pop-y: 48px`). The six cartoon zombies borrow Health's timing / position until their redo. **Rejected:** keeping it Health-only until each redo (he asked for all); one shared keyframe with a delay offset (would change Health's tuned timing).
+- **Not changed:** list-row icons (`Assets/Zombies/career-zombie(-64).png`) stay cartoon, like Health's. Raider exports saved to `_source` only. `sw.js` v459 -> v460. `spriteAnim.test.js`: Career joins the 1000 ms death check (Creativity is the 750 ms sample now) and the spore-pop pins cover the all-zombie rule + Career keyframes.
+
 ## 2026-12-05 (Career HERO wired into the game from Jeremy's touched-up PixelLab exports) -- Claude app session, Opus 5.5
 
 - **Asked:** wire the touched-up Career hero animations into the game (he brought the five exports: idle 24, attack 23, hurt 8, level up 17, KO 10; 64x80 each; zombie and raider touch-ups come next).

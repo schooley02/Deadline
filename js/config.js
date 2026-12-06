@@ -814,7 +814,7 @@ const CONFIG = {
     // left = transparent margin on the left, right = transparent margin on the right.
     // Used so cluster offsets butt the actual graphics together instead of the boxes.
     ZOMBIE_VISIBLE_MARGINS: {
-        career:        { left: 0.188, right: 0.141 },
+        career:        { left: 0.094, right: 0.031 }, // realistic office worker 2026-12-05 (12-col atlas, mirrored to face left)
         creativity:    { left: 0.078, right: 0.070 },
         financial:     { left: 0.109, right: 0.141 }, // bank robber 2026-10-19
         health:        { left: 0.031, right: 0.219 }, // realistic nurse 2026-11-30 (12-col atlas, mirrored to face left)
@@ -828,7 +828,7 @@ const CONFIG = {
     // edge. Measured 2026-11-12 from the attack rows' standing frames (bottom 10px above feetY), same 128px region as above.
     // Layout.feetDxPx slides each zombie left so that point sits FEET_LINE_CLEARANCE_PX past the front line. Drawn only, landscape only.
     ZOMBIE_FEET_INSET: {
-        career: 0.383, creativity: 0.273, financial: 0.359, health: 0.141, /* health: the IV pole's foot is her front-most point (2026-11-30) */
+        career: 0.406, creativity: 0.273, financial: 0.359, health: 0.141, /* health: the IV pole's foot is her front-most point (2026-11-30); career re-measured 2026-12-05 */
         lifestyle: 0.219, relationships: 0.047, spirituality: 0.328, other: 0.375,
     },
     FEET_LINE_CLEARANCE_PX: 4,
