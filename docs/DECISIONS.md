@@ -4,6 +4,16 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-12-06 (Financial trio animated in PixelLab; mirrored dollar signs) -- Claude app session, Opus 5.5 then Fable 5.2, art only
+
+- **Asked:** animate the Financial bank-teller hero, zombie and raider.
+- **Rule (Jeremy): dollar signs are drawn mirrored on zombies and raiders.** They are drawn facing right and flipped in the game, so any readable mark must be mirrored in the right-facing art to read correctly once flipped. Applied to both stills and every frame. Heroes are not flipped and keep a normal sign. **Rejected:** un-mirroring in the atlas build (the sack tilts per frame; fixing the art keeps one source of truth).
+- **Rule (Jeremy): the hero's dolly rests when released.** Whenever the teller lets go of the handle the dolly tips fully forward and the safe sits flat; it is tipped back when he takes hold again (attack, level up, KO).
+- **Hero attack loops back to the idle here** (he asked for a recovery after the held follow-through), an exception to "hero attacks do not loop" for this hero only; the rule itself stands.
+- **Zombie:** no spores, spore colour or halo on the head or face; mouth must not open and close repeatedly (once per loop at most); no eye whites; the sack is dragged behind him only in the walk; one spore falls from the safe in idle and walk, and spores leave the sack and the safe on the attack's hit frame, not after it. Defeat keeps PixelLab's first take (a head rotated onto its side was unreadable at 16 px; he will redraw it).
+- **Raider:** attack = stab once with the straight end, then put his weight DOWN on the bar; the bar is rigid, fixed length, pivots on the tip where it was stabbed, hands stay over the bar, feet stay on the start ground line. Taunt = sack held out high by its tied neck, money shaken out, mask stays over his mouth. Run = take B (a bouncier-sack retake was rejected).
+- **Not decided:** frame rates; whether the nurse / office-worker dollar-free art needs any mirroring pass (it has no readable marks); zombie defeat style (still open from 2026-11-30).
+
 ## 2026-12-05 (Career ZOMBIE wired + spore pop on every zombie's attack) -- Claude app session, Opus 5.5, same day as the hero
 
 - **Asked:** wire the touched-up Career zombie (idle 8 / walk 12 / attack 10 / defeat 12, 64x64); Jeremy: "yes to all zombies using the spore pop for all attacks".
