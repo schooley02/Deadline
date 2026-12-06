@@ -100,6 +100,14 @@ describe('play / onDefeat', () => {
         expect(el.classList.contains('canvas-thump-soft')).toBe(true);
         expect(el.classList.contains('canvas-thump')).toBe(false);
     });
+    test('a per-hero delay (2026-12-05, Career umbrella swing) replaces the shared one', () => {
+        const el = mount();
+        CanvasThump.onDefeat(el, {}, 1000);
+        jest.advanceTimersByTime(999);
+        expect(el.classList.contains('canvas-thump')).toBe(false);
+        jest.advanceTimersByTime(1);
+        expect(el.classList.contains('canvas-thump')).toBe(true);
+    });
     test('a missing element never throws', () => {
         expect(() => CanvasThump.onDefeat(null)).not.toThrow();
         expect(CanvasThump.play(null, 1)).toBe(false);
@@ -213,7 +221,7 @@ describe('shell, CSS and wiring agree', () => {
     });
     test('script.js fires it from the completion hook, on every completion', () => {
         const js = read('script.js');
-        expect(js).toMatch(/onItemDefeated: \(item\) => \{ heroAttackOnDefeat\(item\); CanvasThump\.onDefeat\(gameCanvas, item\); \}/);
+        expect(js).toMatch(/onItemDefeated: \(item\) => \{ heroAttackOnDefeat\(item\); CanvasThump\.onDefeat\(gameCanvas, item, HeroSpotlight\.thumpDelayMs\(item, CONFIG\)\); \}/);
     });
 });
 

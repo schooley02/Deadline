@@ -171,7 +171,9 @@ const HeroSpotlight = (() => {
     }
 
     function oneShotMs(kind, category, config) {
-        const fps = (kind === 'hurt' ? config.HERO_HURT_FPS : config.HERO_ONESHOT_FPS) || config.HERO_ONESHOT_FPS || 10;
+        // A category in CONFIG.HERO_FPS_OVERRIDES (Career, 2026-12-05) plays every row at its own fps, hurt included.
+        const own = config.HERO_FPS_OVERRIDES && config.HERO_FPS_OVERRIDES[category];
+        const fps = own || (kind === 'hurt' ? config.HERO_HURT_FPS : config.HERO_ONESHOT_FPS) || config.HERO_ONESHOT_FPS || 10;
         return Math.round(oneShotFrames(kind, category, config) / fps * 1000);
     }
 
@@ -200,6 +202,19 @@ const HeroSpotlight = (() => {
             return { action: 'show', ms };
         }
         return { action: 'ignore' };
+    }
+
+    /**
+     * Screen-thump delay for a completed item (2026-12-05): its category hero's swing may land later than the shared
+     * CONFIG.CANVAS_THUMP_DELAY_MS (Career: frame 13 of 23 at 12 fps). Pure; uses the same hero the attack plays on.
+     */
+    function thumpDelayMs(item, config) {
+        const c = config || {};
+        const base = (typeof c.CANVAS_THUMP_DELAY_MS === 'number') ? c.CANVAS_THUMP_DELAY_MS : undefined;
+        if (!item) return base;
+        const category = categoryHero(item.category, c.HERO_CATEGORIES).heroCategory;
+        const over = c.CANVAS_THUMP_DELAY_OVERRIDES && c.CANVAS_THUMP_DELAY_OVERRIDES[category];
+        return (typeof over === 'number') ? over : base;
     }
 
     /**
@@ -441,6 +456,7 @@ const HeroSpotlight = (() => {
         planReaction,
         oneShotFrames,
         oneShotMs,
+        thumpDelayMs,
         react,
         setWork,
         isWorking,

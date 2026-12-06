@@ -4,6 +4,14 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-12-05 (Career HERO wired into the game from Jeremy's touched-up PixelLab exports) -- Claude app session, Opus 5.5
+
+- **Asked:** wire the touched-up Career hero animations into the game (he brought the five exports: idle 24, attack 23, hurt 8, level up 17, KO 10; 64x80 each; zombie and raider touch-ups come next).
+- **Atlas:** `Assets/Heroes/anim/career.png` = **24 columns x 5 rows of 164px cells (3936x820)**, frames enlarged exactly 2x (nearest) at x+24 / y+4, so the boots sit near x=82 and the feet edge is on row 162 in every idle frame (same as Health). `career.json` `columns: 24`, `feetY: 162`, attack `loop: false` (hero attacks fire once). Head crop `career-head.png` re-cut from idle frame 1. His exports copied to `_source/realistic/anim/career_hero_<name>_<N>f_64x80.png` (replacing the 2026-12-03 strips of the same names).
+- **Career plays at 12 fps, not the shared speeds** (new `CONFIG.HERO_FPS_OVERRIDES: { career: 12 }`, read by `HeroSpotlight.oneShotMs`, mirrored in the css): the animations were drawn and approved in PixelLab at 12 fps; the shared speeds (idle 6, attack / level up 10, hurt 7, KO 10) would have played his 24-frame idle at 4 s and the hurt block at half speed. Idle loop = 2 s, attack 1.92 s, level up 1.42 s, hurt loop 0.67 s, KO 0.83 s + the shared 3 s hold (own keyframes `hero-ko-career`, 10 frames). **Rejected:** keeping the shared fps (it changes the timing he approved); trimming frames to fit 9 / 12 columns (loses his touch-up work).
+- **Screen thump waits for the umbrella hit:** new `CONFIG.CANVAS_THUMP_DELAY_OVERRIDES: { career: 1000 }` (the trail's full sweep is attack frame 13 = 12 / 12 s), passed by `HeroSpotlight.thumpDelayMs(item, CONFIG)` into `CanvasThump.onDefeat(el, item, delayMs)` from script.js `onItemDefeated`; every other hero keeps `CANVAS_THUMP_DELAY_MS` (150). Display only, not balance.
+- **Tests:** `heroArt.test.js` KO checks read each atlas's frame count (Career 10) and a new Career block pins the atlas, fps, KO keyframes, notice art and thump delay; `heroSpotlight.test.js` planReaction and `heroAttackReaction.test.js` used Career as their sample "9-frame hero" and now use Other; `canvasThump.test.js` covers the per-hero delay and the new wiring line. `sw.js` v458 -> v459. No balance numbers changed.
+
 ## 2026-12-03 (Career trio ANIMATED in PixelLab: office worker hero / zombie / raider; art only, nothing wired) -- Claude app session, Fable 5.2, 2026-12-02 afternoon to 2026-12-03; Jeremy approved every animation
 
 - **Asked:** animate the Career trio in PixelLab, hero first, with the Health nurse trio as the pattern; show each animation for feedback before the next.

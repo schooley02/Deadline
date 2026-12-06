@@ -1207,7 +1207,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Completion (2026-10-26): the item's hero plays its `attack` row once.
             // Screen thump (2026-11-09): the whole canvas gives a small jolt as the hit lands (js/ui/canvasThump.js; visual only).
             // The item sizes the buzz (2026-11-11): had sub-tasks / 30+ min logged = heavy, 60+ min = massive.
-            onItemDefeated: (item) => { heroAttackOnDefeat(item); CanvasThump.onDefeat(gameCanvas, item); },
+            onItemDefeated: (item) => { heroAttackOnDefeat(item); CanvasThump.onDefeat(gameCanvas, item, HeroSpotlight.thumpDelayMs(item, CONFIG)); },
             onTimedCompletion: (item, spanMs) => offerCompletionNoteChip(item, spanMs),
             // Daily record (D2, 2026-10-27): every gameplay seam bumps through here.
             recordDaily: State.bumpToday,

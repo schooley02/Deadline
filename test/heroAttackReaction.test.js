@@ -23,7 +23,8 @@ function stubEl() {
     };
 }
 
-const rA = { id: 'rA', name: 'Study', isActive: true, frozenState: null, koState: null, heroCategory: 'career' };
+// rA = a 9-frame hero at the shared speeds ('other'; Career has its own 23-frame, 12 fps attack since 2026-12-05)
+const rA = { id: 'rA', name: 'Study', isActive: true, frozenState: null, koState: null, heroCategory: 'other' };
 const rB = { id: 'rB', name: 'Move', isActive: true, frozenState: null, koState: null, heroCategory: 'health' };
 const ONESHOT = Math.round(CONFIG.HERO_ONESHOT_FRAMES / CONFIG.HERO_ONESHOT_FPS * 1000); // 900
 
@@ -67,7 +68,7 @@ describe('HeroSpotlight.react attack', () => {
         HeroSpotlight.show('rB', { hold: true });
         expect(HeroSpotlight.react('rA', 'attack')).toBe(true);
         expect(HeroSpotlight.getCurrentRoutineId()).toBe('rA');
-        expect(hero.dataset.category).toBe('career');
+        expect(hero.dataset.category).toBe('other');
         expect(hero.innerHTML).toContain('data-anim="attack"');
     });
 

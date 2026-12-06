@@ -121,7 +121,7 @@ describe('every hurt animation runs at HERO_HURT_FPS (2026-10-26)', () => {
         expect(css).toMatch(new RegExp(`\\.hero-sprite\\[data-anim="hurt"\\] \\{ --hero-oneshot-frames: 9; --hero-oneshot-fps: ${CONFIG.HERO_HURT_FPS}; \\}`));
         expect(css).toMatch(new RegExp(`\\[data-anim="hurtloop"\\] \\{ --hero-row: 2; --hero-oneshot-frames: 9; --hero-oneshot-fps: ${CONFIG.HERO_HURT_FPS}; \\}`));
     });
-    test.each(['career', 'financial'])('%s: the one-shot hurt lasts frames / HERO_HURT_FPS (matches the css animation)', (cat) => {
+    test.each(['financial'])('%s: the one-shot hurt lasts frames / HERO_HURT_FPS (matches the css animation)', (cat) => {
         const frames = HeroSpotlight.oneShotFrames('hurt', cat, CONFIG);
         expect(HeroSpotlight.oneShotMs('hurt', cat, CONFIG)).toBe(Math.round(frames / CONFIG.HERO_HURT_FPS * 1000));
         expect(HeroSpotlight.oneShotMs('levelup', cat, CONFIG)).toBe(Math.round(9 / CONFIG.HERO_ONESHOT_FPS * 1000));
@@ -224,7 +224,9 @@ describe('assets + cache list', () => {
         expect(css).toMatch(/--hero-idle-frames: 9;/);
         expect(css).toMatch(/height: 820px/);
         expect(meta.animations.idle.row).toBe(0);
-        expect(meta.animations.ko).toMatchObject({ row: 4, frames: 9, loop: false });
+        // KO keyframes assume 9 frames, except Career (realistic redo 2026-12-05: 10 frames, own hero-ko-career keyframes)
+        const koN = cat === 'career' ? 10 : 9;
+        expect(meta.animations.ko).toMatchObject({ row: 4, frames: koN, loop: false });
         expect(rows.map(r => r.row).sort()).toEqual([0, 1, 2, 3, 4]);
 
         // Lowest opaque row (bottom EDGE) per frame, idle + ko.
@@ -240,16 +242,15 @@ describe('assets + cache list', () => {
         const idleN = meta.animations.idle.frames;
         const m = css.match(new RegExp(`data-category="${cat}"\\] \\.hero-sprite \\{ --hero-idle-frames: (\\d+)`));
         expect(m ? Number(m[1]) : 9).toBe(idleN);
-        expect(meta.animations.ko.frames).toBe(9); // KO keyframes assume 9 (hurt may be 7: financial; health is 12)
         Object.values(meta.animations).forEach(a => expect(a.frames).toBeLessThanOrEqual(cols));
         const idle = Array.from({ length: idleN }, (_, f) => edge(meta.animations.idle.row, f));
-        const ko = Array.from({ length: 9 }, (_, f) => edge(meta.animations.ko.row, f));
+        const ko = Array.from({ length: koN }, (_, f) => edge(meta.animations.ko.row, f));
         idle.forEach(e => expect(e).toBe(meta.feetY));
         // KO: frame 1 standing and the last 3 lying frames are grounded (+-4px); the middle fall
         // frames may be airborne (higher = smaller edge) but never BELOW the floor line.
         // (a prone final frame may sit a few px below the standing line: relationships +2, lifestyle +4)
         ko.forEach(e => expect(e).toBeLessThanOrEqual(meta.feetY + 4));
-        [0, 6, 7, 8].forEach(f => expect(Math.abs(ko[f] - meta.feetY)).toBeLessThanOrEqual(4));
+        [0, koN - 3, koN - 2, koN - 1].forEach(f => expect(Math.abs(ko[f] - meta.feetY)).toBeLessThanOrEqual(4));
     });
 });
 
@@ -286,5 +287,56 @@ describe('Health hover cue (2026-12-01)', () => {
     test('zombies (and later raiders) keep the generic .enemy:hover glow and ring', () => {
         expect(status).toMatch(/\.enemy:hover > \.enemy-sprite/);
         expect(status).toMatch(/\.enemy:hover \.enemy-ring/);
+    });
+});
+
+describe('Career realistic redo atlas (2026-12-05)', () => {
+    const meta = JSON.parse(read('Assets/Heroes/anim/career.json'));
+    const FPS = 12;
+    test('24 columns; idle 24, attack 23, hurt 8, levelup 17, ko 10; feet on row 162; attack does not loop', () => {
+        expect(meta.columns).toBe(24);
+        expect(meta.feetY).toBe(162);
+        expect(meta.animations.idle.frames).toBe(24);
+        expect(meta.animations.attack).toMatchObject({ row: 1, frames: 23, loop: false });
+        expect(meta.animations.hurt.frames).toBe(8);
+        expect(meta.animations.levelup.frames).toBe(17);
+        expect(meta.animations.ko.frames).toBe(10);
+        expect(css).toMatch(/\.hero-spotlight--atlas\[data-category="career"\] \{ --hero-feet: 162px; \}/);
+        expect(css).toMatch(/\.hero-spotlight\[data-category="career"\] \.hero-sprite \{ --hero-fps: 12; \}/);
+    });
+    test('every Career row plays at 12 fps (config <-> css)', () => {
+        expect(CONFIG.HERO_FPS_OVERRIDES.career).toBe(FPS);
+        [['attack', 23], ['hurt', 8], ['levelup', 17], ['hurtloop', 8]].forEach(([k, n]) => {
+            expect(css).toMatch(new RegExp(`\\.hero-spotlight\\[data-category="career"\\] \\.hero-sprite\\[data-anim="${k}"\\] \\{ --hero-oneshot-frames: ${n}; \\}`));
+        });
+        expect(css).toMatch(new RegExp(`\\.hero-spotlight\\[data-category="career"\\] \\.hero-sprite\\[data-anim\\] \\{ --hero-oneshot-fps: ${FPS}; \\}`));
+        expect(HeroSpotlight.oneShotMs('attack', 'career', CONFIG)).toBe(Math.round(23 / FPS * 1000));
+        expect(HeroSpotlight.oneShotMs('levelup', 'career', CONFIG)).toBe(Math.round(17 / FPS * 1000));
+        expect(HeroSpotlight.oneShotMs('hurt', 'career', CONFIG)).toBe(Math.round(8 / FPS * 1000));
+        // other categories keep the shared speeds
+        expect(HeroSpotlight.oneShotMs('hurt', 'health', CONFIG)).toBe(Math.round(12 / CONFIG.HERO_HURT_FPS * 1000));
+    });
+    test('KO: 10 frames once at 12 fps, then the shared hold, never looping without it', () => {
+        const play = 10 / FPS;
+        const total = play + CONFIG.HERO_KO_HOLD_MS / 1000;
+        const m = css.match(/data-category="career"\] \.hero-sprite\[data-anim="ko"\] \.hero-sprite-sheet \{[^}]*animation:\s*hero-ko-career\s+([\d.]+)s\s+linear\s+infinite/);
+        expect(m).not.toBeNull();
+        expect(Number(m[1])).toBeCloseTo(total, 2);
+        const block = css.match(/@keyframes hero-ko-career \{([\s\S]*?)\n\}/)[1];
+        const stops = [...block.matchAll(/([\d.]+)%\s*\{\s*transform:\s*translate3d\((-?\d+)(?:px)?/g)].map(x => [Number(x[1]), Number(x[2])]);
+        expect(stops).toEqual([[0, 0], [expect.closeTo(play / total * 100, 2), -9 * 164], [100, -9 * 164]]);
+        expect(block).toMatch(/steps\(10, jump-none\)/);
+        expect(css).toMatch(/\.fx-off \.hero-spotlight\[data-category="career"\] \.hero-sprite\[data-anim="ko"\] \.hero-sprite-sheet \{ transform: translate3d\(-1476px/);
+    });
+    test('the level-up notice uses the 24-column sheet, 17 frames at 12 fps', () => {
+        expect(css).toMatch(/\.hero-notice-art\[data-category="career"\] \.hero-sprite-sheet \{[^}]*width: 3936px;/);
+        expect(css).toMatch(/\.hero-notice-art\[data-category="career"\] \.hero-sprite\[data-anim="levelup"\] \{ --hero-oneshot-frames: 17; --hero-oneshot-fps: 12; \}/);
+    });
+    test('the screen thump waits for the umbrella hit (frame 13 at 12 fps = 1000 ms); other heroes keep the shared delay', () => {
+        expect(CONFIG.CANVAS_THUMP_DELAY_OVERRIDES.career).toBe(Math.round(12 / FPS * 1000));
+        expect(HeroSpotlight.thumpDelayMs({ category: 'career' }, CONFIG)).toBe(1000);
+        expect(HeroSpotlight.thumpDelayMs({ category: 'health' }, CONFIG)).toBe(CONFIG.CANVAS_THUMP_DELAY_MS);
+        expect(HeroSpotlight.thumpDelayMs({ category: 'nonsense' }, CONFIG)).toBe(CONFIG.CANVAS_THUMP_DELAY_MS);
+        expect(HeroSpotlight.thumpDelayMs(null, CONFIG)).toBe(CONFIG.CANVAS_THUMP_DELAY_MS);
     });
 });

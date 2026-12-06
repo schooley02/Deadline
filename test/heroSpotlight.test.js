@@ -340,7 +340,8 @@ describe('config', () => {
 
 // --- One-shot hurt / levelup reactions (hero sub-session 5, 2026-10-25) ---
 describe('planReaction', () => {
-    const hero = { id: 'rA', name: 'Study', isActive: true, frozenState: null, koState: null, heroCategory: 'career' };
+    // a 9-frame hero at the shared speeds ('other'; Career has its own 12 fps rows since 2026-12-05)
+    const hero = { id: 'rA', name: 'Study', isActive: true, frozenState: null, koState: null, heroCategory: 'other' };
     const plan = (over) => HeroSpotlight.planReaction({
         kind: 'hurt', routine: hero, visibleRoutineId: 'rA', config: CONFIG, ...over,
     });

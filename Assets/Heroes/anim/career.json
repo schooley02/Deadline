@@ -5,40 +5,42 @@
   "frameHeight": 164,
   "characterSize": 128,
   "facing": "right",
-  "feetY": 140,
+  "feetY": 162,
   "bodyBox": {
-    "left": 27,
-    "top": 37,
-    "right": 138,
-    "bottom": 142
+    "left": 24,
+    "top": 4,
+    "right": 152,
+    "bottom": 164
   },
   "animations": {
     "idle": {
       "row": 0,
-      "frames": 9,
+      "frames": 24,
       "loop": true
     },
     "attack": {
       "row": 1,
-      "frames": 9,
-      "loop": true
+      "frames": 23,
+      "loop": false
     },
     "hurt": {
       "row": 2,
-      "frames": 9,
+      "frames": 8,
       "loop": false
     },
     "levelup": {
       "row": 3,
-      "frames": 9,
+      "frames": 17,
       "loop": false
     },
     "ko": {
       "row": 4,
-      "frames": 9,
+      "frames": 10,
       "loop": false
     }
   },
-  "note": "ko: plays once; the game holds the last frame CONFIG.HERO_KO_HOLD_MS then restarts. hurt/levelup: play once. Frame counts may be < 9 (CSS --hero-<anim>-frames per category).",
-  "source": "PixelLab exports re-padded to 164px cells with feet on row 140; rotation rows dropped; rows reordered idle,attack,hurt,levelup,ko"
+  "fps": 12,
+  "note": "Career realistic redo 2026-12-05: everything plays at 12 fps (CONFIG.HERO_FPS_OVERRIDES.career), the speed Jeremy approved in PixelLab. ko: plays once; the game holds the last frame CONFIG.HERO_KO_HOLD_MS then restarts (own keyframes hero-ko-career, 10 frames). attack does not loop (Jeremy: hero attacks fire once); the hit lands on frame 13 (CONFIG.CANVAS_THUMP_DELAY_OVERRIDES.career). hurt also loops as hurtloop. 24 columns (3936px wide), not 9.",
+  "source": "2026-12-05 realistic redo: Jeremy's touched-up PixelLab exports (idle 24, attack 23, hurt 8, levelup 17, ko 10; copies in _source/realistic/anim/career_hero_*_64x80.png), 64x80 frames enlarged 2x (nearest) and placed at x+24 / y+4 in 164px cells (boots centred near x=82, feet edge on row 162); rows idle,attack,hurt,levelup,ko",
+  "columns": 24
 }

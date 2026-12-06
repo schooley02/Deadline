@@ -155,12 +155,14 @@ const CanvasThump = (() => {
     }
 
     /**
-     * A completion happened: thump after the strike delay. Safe to call for every completion. `item` (optional) sizes the buzz; two
+     * A completion happened: thump after the strike delay (or `delayMs`, when the item's hero has its own). Safe to call for every completion. `item` (optional) sizes the buzz; two
      * completions inside the delay window share one thump, which takes the bigger of the two sizes.
      */
-    function onDefeat(el, item) {
+    function onDefeat(el, item, delayMs) {
         if (!el) return;
         const c = cfg();
+        // `delayMs` (optional, 2026-12-05): the completed item's hero swings slower (CONFIG.CANVAS_THUMP_DELAY_OVERRIDES, e.g. Career).
+        if (typeof delayMs === 'number' && delayMs >= 0) c.delayMs = delayMs;
         const tier = tierFor(weightOf(item), c);
         if (RANK[tier] > RANK[pendingTier]) pendingTier = tier;
         if (delayTimer) clearTimeout(delayTimer);
