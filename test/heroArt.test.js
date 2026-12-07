@@ -121,10 +121,11 @@ describe('every hurt animation runs at HERO_HURT_FPS (2026-10-26)', () => {
         expect(css).toMatch(new RegExp(`\\.hero-sprite\\[data-anim="hurt"\\] \\{ --hero-oneshot-frames: 9; --hero-oneshot-fps: ${CONFIG.HERO_HURT_FPS}; \\}`));
         expect(css).toMatch(new RegExp(`\\[data-anim="hurtloop"\\] \\{ --hero-row: 2; --hero-oneshot-frames: 9; --hero-oneshot-fps: ${CONFIG.HERO_HURT_FPS}; \\}`));
     });
-    test.each(['financial'])('%s: the one-shot hurt lasts frames / HERO_HURT_FPS (matches the css animation)', (cat) => {
+    // (was 'financial' with a 7-frame hurt until its realistic redo, 2026-12-07; Health still uses the shared speeds)
+    test.each(['health'])('%s: the one-shot hurt lasts frames / HERO_HURT_FPS (matches the css animation)', (cat) => {
         const frames = HeroSpotlight.oneShotFrames('hurt', cat, CONFIG);
         expect(HeroSpotlight.oneShotMs('hurt', cat, CONFIG)).toBe(Math.round(frames / CONFIG.HERO_HURT_FPS * 1000));
-        expect(HeroSpotlight.oneShotMs('levelup', cat, CONFIG)).toBe(Math.round(9 / CONFIG.HERO_ONESHOT_FPS * 1000));
+        expect(HeroSpotlight.oneShotMs('levelup', cat, CONFIG)).toBe(Math.round(HeroSpotlight.oneShotFrames('levelup', cat, CONFIG) / CONFIG.HERO_ONESHOT_FPS * 1000));
     });
 });
 
@@ -225,7 +226,8 @@ describe('assets + cache list', () => {
         expect(css).toMatch(/height: 820px/);
         expect(meta.animations.idle.row).toBe(0);
         // KO keyframes assume 9 frames, except Career (realistic redo 2026-12-05: 10 frames, own hero-ko-career keyframes)
-        const koN = cat === 'career' ? 10 : 9;
+        // and Financial (2026-12-07: 17 frames, own hero-ko-financial keyframes)
+        const koN = ({ career: 10, financial: 17 })[cat] || 9;
         expect(meta.animations.ko).toMatchObject({ row: 4, frames: koN, loop: false });
         expect(rows.map(r => r.row).sort()).toEqual([0, 1, 2, 3, 4]);
 
@@ -338,5 +340,54 @@ describe('Career realistic redo atlas (2026-12-05)', () => {
         expect(HeroSpotlight.thumpDelayMs({ category: 'health' }, CONFIG)).toBe(CONFIG.CANVAS_THUMP_DELAY_MS);
         expect(HeroSpotlight.thumpDelayMs({ category: 'nonsense' }, CONFIG)).toBe(CONFIG.CANVAS_THUMP_DELAY_MS);
         expect(HeroSpotlight.thumpDelayMs(null, CONFIG)).toBe(CONFIG.CANVAS_THUMP_DELAY_MS);
+    });
+});
+
+describe('Financial realistic redo atlas (2026-12-07)', () => {
+    const meta = JSON.parse(read('Assets/Heroes/anim/financial.json'));
+    const FPS = { idle: 6, attack: 12, hurt: 8, levelup: 12, ko: 12 };
+    test('34 columns; idle 8, attack 34, hurt 8, levelup 28, ko 17; feet on row 162; attack does not loop', () => {
+        expect(meta.columns).toBe(34);
+        expect(meta.feetY).toBe(162);
+        expect(meta.animations.idle.frames).toBe(8);
+        expect(meta.animations.attack).toMatchObject({ row: 1, frames: 34, loop: false });
+        expect(meta.animations.hurt.frames).toBe(8);
+        expect(meta.animations.levelup.frames).toBe(28);
+        expect(meta.animations.ko.frames).toBe(17);
+        expect(css).toMatch(/\.hero-spotlight--atlas\[data-category="financial"\] \{ --hero-feet: 162px; \}/);
+        expect(css).toMatch(/\.hero-spotlight\[data-category="financial"\] \.hero-sprite-sheet \{ width: 5576px; \}/);
+    });
+    test('each row plays at its own speed (config <-> css)', () => {
+        expect(CONFIG.HERO_FPS_OVERRIDES.financial).toEqual(FPS);
+        expect(css).toMatch(new RegExp(`\\.hero-spotlight\\[data-category="financial"\\] \\.hero-sprite \\{ --hero-fps: ${FPS.idle}; \\}`));
+        [['attack', 34, FPS.attack], ['hurt', 8, FPS.hurt], ['levelup', 28, FPS.levelup], ['hurtloop', 8, FPS.hurt]].forEach(([k, n, f]) => {
+            expect(css).toMatch(new RegExp(`\\.hero-spotlight\\[data-category="financial"\\] \\.hero-sprite\\[data-anim="${k}"\\] \\{ --hero-oneshot-frames: ${n}; \\}`));
+            expect(css).toMatch(new RegExp(`\\.hero-spotlight\\[data-category="financial"\\] \\.hero-sprite\\[data-anim="${k}"\\] \\{ --hero-oneshot-fps: ${f}; \\}`));
+        });
+        expect(HeroSpotlight.oneShotMs('attack', 'financial', CONFIG)).toBe(Math.round(34 / FPS.attack * 1000));
+        expect(HeroSpotlight.oneShotMs('levelup', 'financial', CONFIG)).toBe(Math.round(28 / FPS.levelup * 1000));
+        expect(HeroSpotlight.oneShotMs('hurt', 'financial', CONFIG)).toBe(Math.round(8 / FPS.hurt * 1000));
+        // Career keeps its single number
+        expect(HeroSpotlight.oneShotMs('hurt', 'career', CONFIG)).toBe(Math.round(8 / 12 * 1000));
+    });
+    test('KO: 17 frames once at 12 fps, then the shared hold, never looping without it', () => {
+        const play = 17 / FPS.ko;
+        const total = play + CONFIG.HERO_KO_HOLD_MS / 1000;
+        const m = css.match(/data-category="financial"\] \.hero-sprite\[data-anim="ko"\] \.hero-sprite-sheet \{[^}]*animation:\s*hero-ko-financial\s+([\d.]+)s\s+linear\s+infinite/);
+        expect(m).not.toBeNull();
+        expect(Number(m[1])).toBeCloseTo(total, 2);
+        const block = css.match(/@keyframes hero-ko-financial \{([\s\S]*?)\n\}/)[1];
+        const stops = [...block.matchAll(/([\d.]+)%\s*\{\s*transform:\s*translate3d\((-?\d+)(?:px)?/g)].map(x => [Number(x[1]), Number(x[2])]);
+        expect(stops).toEqual([[0, 0], [expect.closeTo(play / total * 100, 2), -16 * 164], [100, -16 * 164]]);
+        expect(block).toMatch(/steps\(17, jump-none\)/);
+        expect(css).toMatch(/\.fx-off \.hero-spotlight\[data-category="financial"\] \.hero-sprite\[data-anim="ko"\] \.hero-sprite-sheet \{ transform: translate3d\(-2624px/);
+    });
+    test('the level-up notice uses the 34-column sheet, 28 frames at 12 fps', () => {
+        expect(css).toMatch(/\.hero-notice-art\[data-category="financial"\] \.hero-sprite-sheet \{[^}]*width: 5576px;/);
+        expect(css).toMatch(/\.hero-notice-art\[data-category="financial"\] \.hero-sprite\[data-anim="levelup"\] \{ --hero-oneshot-frames: 28; --hero-oneshot-fps: 12; \}/);
+    });
+    test('the screen thump waits for the sack hit (frame 13 at 12 fps = 1000 ms)', () => {
+        expect(CONFIG.CANVAS_THUMP_DELAY_OVERRIDES.financial).toBe(Math.round(12 / FPS.attack * 1000));
+        expect(HeroSpotlight.thumpDelayMs({ category: 'financial' }, CONFIG)).toBe(1000);
     });
 });

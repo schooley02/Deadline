@@ -350,8 +350,8 @@ describe('planReaction', () => {
         expect(plan({ kind: 'hurt' })).toEqual({ action: 'play', ms: 1286 }); // hurt runs at HERO_HURT_FPS (7): 9 frames
         expect(plan({ kind: 'levelup' })).toEqual({ action: 'play', ms: 900 });
         const fin = { ...hero, heroCategory: 'financial' };
-        expect(plan({ kind: 'hurt', routine: fin })).toEqual({ action: 'play', ms: 1000 }); // 7-frame hurt row at 7 fps
-        expect(plan({ kind: 'levelup', routine: fin })).toEqual({ action: 'play', ms: 900 });
+        expect(plan({ kind: 'hurt', routine: fin })).toEqual({ action: 'play', ms: 1000 }); // 8-frame hurt row at its own 8 fps (2026-12-07)
+        expect(plan({ kind: 'levelup', routine: fin })).toEqual({ action: 'play', ms: 2333 }); // 28 frames at 12 fps
     });
 
     test('hurt never opens the spotlight, and never plays on a different hero', () => {
@@ -370,7 +370,7 @@ describe('planReaction', () => {
         expect(plan({ kind: 'attack', visibleRoutineId: null })).toEqual({ action: 'show', ms: 900 });
         expect(plan({ kind: 'attack', visibleRoutineId: 'other' })).toEqual({ action: 'show', ms: 900 });
         const fin = { ...hero, heroCategory: 'financial' };
-        expect(plan({ kind: 'attack', routine: fin, visibleRoutineId: null })).toEqual({ action: 'show', ms: 900 }); // 9-frame attack row
+        expect(plan({ kind: 'attack', routine: fin, visibleRoutineId: null })).toEqual({ action: 'show', ms: 2833 }); // 34-frame attack row at 12 fps (2026-12-07)
     });
 
     test('attack is ignored for a KO\'d hero, a category without art, or with HERO_ATTACK_ON_COMPLETE off', () => {

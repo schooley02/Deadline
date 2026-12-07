@@ -172,7 +172,9 @@ const HeroSpotlight = (() => {
 
     function oneShotMs(kind, category, config) {
         // A category in CONFIG.HERO_FPS_OVERRIDES (Career, 2026-12-05) plays every row at its own fps, hurt included.
-        const own = config.HERO_FPS_OVERRIDES && config.HERO_FPS_OVERRIDES[category];
+        // The value may be one number for every row, or per row (Financial, 2026-12-07: { idle, attack, hurt, levelup, ko }).
+        const entry = config.HERO_FPS_OVERRIDES && config.HERO_FPS_OVERRIDES[category];
+        const own = (entry && typeof entry === 'object') ? entry[kind] : entry;
         const fps = own || (kind === 'hurt' ? config.HERO_HURT_FPS : config.HERO_ONESHOT_FPS) || config.HERO_ONESHOT_FPS || 10;
         return Math.round(oneShotFrames(kind, category, config) / fps * 1000);
     }

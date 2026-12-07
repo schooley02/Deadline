@@ -4,6 +4,14 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-12-07 (Financial HERO wired from Jeremy's touched-up exports; raider exports saved) -- Claude app session, Opus 5.5
+
+- **Financial hero wired:** new `Assets/Heroes/anim/financial.png` (34 columns x 5 rows of 164px cells, 5576x820) + `financial.json` (columns 34, feetY 162, attack `loop: false`), `financial-head.png` re-cut from idle frame 1 (16x16 head at 2x). Rows idle 8 / attack 34 / hurt 8 / levelup 28 / ko 17. The idle came out of PixelLab on an 80x64 canvas while the others are 96x80; padded at +8/+16 it matches the other rows exactly. Frames doubled (nearest) and placed at x-12 / y+10 so the whole union (swing trail, raised key, KO sprawl) fits the cell with ~4px spare.
+- **Speed per row (Jeremy: "use whatever makes it look like a regular speed for the action they are performing"):** idle 6 fps (8-frame breath = 1.33 s; 12 fps would read as panting), attack 12 (2.83 s; sack lands on frame 13 = 1000 ms, so `CANVAS_THUMP_DELAY_OVERRIDES.financial` = 1000), hurt + hurtloop 8 (1 s cowering loop), levelup 12 (2.33 s, two key pumps), ko 12 (1.42 s fall + the shared 3 s hold). `CONFIG.HERO_FPS_OVERRIDES` now also accepts an object of per-row speeds (`HeroSpotlight.oneShotMs` reads `entry[kind]`); Career keeps its single 12. Alternative rejected: one speed for every row like Career (12 makes the idle frantic; 10 drags the 34-frame attack to 3.4 s).
+- **Old Financial rules removed:** the 7-frame hurt / hurtloop css rules and `HERO_ONESHOT_FRAME_OVERRIDES.hurt.financial: 7` (now 8; attack 34 and levelup 28 added).
+- **Raider exports saved:** his touched-up Financial raider idle 24 / walk 8 / attack 39 / taunt 27 / run 8 replaced the `_source` strips; the repo's attack had been re-saved at 11:24 with small shading differences and Jeremy chose the version he attached. Raider atlas not built (Raider Build B first).
+- **Tests:** `heroArt.test.js` new "Financial realistic redo atlas" block (frames, feet, per-row fps config <-> css, KO keyframes, notice art, thump); the old financial hurt-speed test now checks Health; `heroSpotlight.test.js` financial plan timings (levelup 2333, attack 2833). sw v460 -> v461.
+
 ## 2026-12-06 (Creative trio STILLS locked: musician hero / zombie / raider) -- Claude app session, Fable 5.1, art only
 
 - **Asked:** start the Creative category trio (the eighth-category list said only "dressed as an artist").

@@ -46,8 +46,9 @@ const CONFIG = {
     // of quick completions from rattling the screen.
     CANVAS_THUMP_DELAY_MS: 150,
     // Per hero category (2026-12-05): a longer swing needs its own delay. Career = his umbrella connects on attack frame 13 of 23
-    // at 12 fps (12 / 12 s = 1000 ms after the completion). Categories not listed use CANVAS_THUMP_DELAY_MS.
-    CANVAS_THUMP_DELAY_OVERRIDES: { career: 1000 },
+    // at 12 fps (12 / 12 s = 1000 ms after the completion). Financial (2026-12-07) = his money sack lands on attack frame 13 of 34
+    // at 12 fps (also 1000 ms). Categories not listed use CANVAS_THUMP_DELAY_MS.
+    CANVAS_THUMP_DELAY_OVERRIDES: { career: 1000, financial: 1000 },
     CANVAS_THUMP_DURATION_MS: 220,
     CANVAS_THUMP_COOLDOWN_MS: 500,
     // Buzz (2026-11-09, Jeremy): the phone also gives one short vibration with each thump (navigator.vibrate; Android Chrome, not iOS).
@@ -391,12 +392,16 @@ const CONFIG = {
         liveWeight: 2,
     },
     HERO_ONESHOT_FRAMES: 9,
-    HERO_ONESHOT_FRAME_OVERRIDES: { hurt: { financial: 7, health: 12, career: 8 }, attack: { health: 12, career: 23 }, levelup: { health: 12, career: 17 } },
+    HERO_ONESHOT_FRAME_OVERRIDES: { hurt: { financial: 8, health: 12, career: 8 }, attack: { health: 12, career: 23, financial: 34 }, levelup: { health: 12, career: 17, financial: 28 } },
     // Per-category playback speed (display only; realistic redo 2026-12-05). A category listed here plays EVERY hero row (idle, attack,
     // hurt, hurtloop, levelup, ko) at this fps instead of the shared HERO_ONESHOT_FPS / HERO_HURT_FPS / HERO_KO_FPS / css idle 6 fps:
     // the Career office worker was drawn and approved in PixelLab at 12 fps (24-frame idle = 2 s). KEEP IN SYNC with the career
     // rules in css/heroSpotlight.css (--hero-fps, --hero-oneshot-fps, hero-ko-career; test/heroArt.test.js checks).
-    HERO_FPS_OVERRIDES: { career: 12 },
+    // A value may also be an object of per-row speeds (Financial bank teller, 2026-12-07, Jeremy: "whatever makes it look like a
+    // regular speed for the action"): idle 6 (slow breath, 1.33 s), attack 12 (2.83 s, sack lands at 1 s), hurt + hurtloop 8
+    // (1 s cowering loop), levelup 12 (2.33 s, two key pumps), ko 12 (1.42 s fall). hurtloop uses `hurt`. KEEP IN SYNC with the
+    // financial rules in css/heroSpotlight.css (hero-ko-financial).
+    HERO_FPS_OVERRIDES: { career: 12, financial: { idle: 6, attack: 12, hurt: 8, levelup: 12, ko: 12 } },
     // A routine level-up opens the spotlight on that hero (it plays `levelup`) when no hero is showing.
     // Hurt never opens it (damage ticks are frequent): it only plays on a hero that is already up.
     HERO_LEVELUP_AUTO_SHOW: true,

@@ -5,40 +5,48 @@
   "frameHeight": 164,
   "characterSize": 128,
   "facing": "right",
-  "feetY": 140,
+  "feetY": 162,
   "bodyBox": {
-    "left": 18,
-    "top": 26,
-    "right": 146,
-    "bottom": 140
+    "left": 4,
+    "top": 18,
+    "right": 160,
+    "bottom": 164
   },
   "animations": {
     "idle": {
       "row": 0,
-      "frames": 7,
+      "frames": 8,
       "loop": true
     },
     "attack": {
       "row": 1,
-      "frames": 9,
-      "loop": true
+      "frames": 34,
+      "loop": false
     },
     "hurt": {
       "row": 2,
-      "frames": 7,
+      "frames": 8,
       "loop": false
     },
     "levelup": {
       "row": 3,
-      "frames": 9,
+      "frames": 28,
       "loop": false
     },
     "ko": {
       "row": 4,
-      "frames": 9,
+      "frames": 17,
       "loop": false
     }
   },
-  "note": "ko: plays once; the game holds the last frame CONFIG.HERO_KO_HOLD_MS then restarts. hurt/levelup: play once. Frame counts may be < 9 (CSS --hero-<anim>-frames per category).",
-  "source": "PixelLab exports re-padded to 164px cells with feet on row 140; rotation rows dropped; rows reordered idle,attack,hurt,levelup,ko"
+  "fps": {
+    "idle": 6,
+    "attack": 12,
+    "hurt": 8,
+    "levelup": 12,
+    "ko": 12
+  },
+  "note": "Financial realistic redo 2026-12-07: each row plays at the speed that reads as a normal pace for its action (CONFIG.HERO_FPS_OVERRIDES.financial): idle 6 fps (slow breathing, 1.33 s), attack 12 (2.83 s; the sack hits on frame 13 = 1000 ms, CONFIG.CANVAS_THUMP_DELAY_OVERRIDES.financial), hurt + hurtloop 8 (1 s cowering loop), levelup 12 (2.33 s), ko 12 (1.42 s, then the shared CONFIG.HERO_KO_HOLD_MS; own keyframes hero-ko-financial, 17 frames). attack does not loop (hero attacks fire once; it ends back on the idle pose). 34 columns (5576px wide), not 9.",
+  "source": "2026-12-07 realistic redo: Jeremy's touched-up PixelLab exports (idle 8 at 80x64, attack 34 / hurt 8 / levelup 28 / ko 17 at 96x80; the idle re-padded onto the 96x80 canvas at +8/+16, which lines it up pixel for pixel), enlarged 2x (nearest) and placed at x-12 / y+10 in 164px cells (feet edge on row 162; KO lies 2px lower); rows idle,attack,hurt,levelup,ko",
+  "columns": 34
 }
