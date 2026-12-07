@@ -172,13 +172,15 @@ describe('assets, CSS and CONFIG stay in agreement', () => {
         });
     });
 
-    test('Health and Career deaths play 12 frames at 12 fps (1000 ms); others keep 750 ms', () => {
+    test('Health and Career deaths play 12 frames at 12 fps (1000 ms), Financial 17 (1417 ms); others keep 750 ms', () => {
         const hz = makeEnemy(); hz.className = 'enemy zombie-sprite zombie-health has-anim-sprite';
         const kz = makeEnemy(); kz.className = 'enemy zombie-sprite zombie-career has-anim-sprite';
         const cz = makeEnemy(); cz.className = 'enemy zombie-sprite zombie-creativity has-anim-sprite';
         expect(SpriteAnim.playDeath(hz)).toBe(1000);
         expect(SpriteAnim.playDeath(kz)).toBe(1000);
         expect(SpriteAnim.playDeath(cz)).toBe(750);
+        const fz = makeEnemy(); fz.className = 'enemy zombie-sprite zombie-financial has-anim-sprite';
+        expect(SpriteAnim.playDeath(fz)).toBe(1417); // Financial 2026-12-07: 17 frames at 12 fps
     });
 
     test('spore pop overlay: attached as a child of the sprite window, shown on the attack only, in step with the attack loop', () => {
@@ -192,6 +194,10 @@ describe('assets, CSS and CONFIG stay in agreement', () => {
         expect(css).toMatch(/\.enemy\.zombie-career\.enemy-at-base:not\(\.enemy-dying\)[^{]*\.enemy-spore-pop\s*\{\s*animation-name:\s*enemy-spore-pop-career;/);
         const kf = css.match(/@keyframes enemy-spore-pop-career \{([\s\S]*?)\n\}/)[1];
         expect(kf).toMatch(/\n\s*60%\s*\{ opacity: 1;[^}]*steps\(7, jump-none\)/);
+        // Financial (2026-12-07): the sack lands on attack frame 8 of 12 = 58.33% of the loop
+        expect(css).toMatch(/\.enemy\.zombie-financial\.enemy-at-base:not\(\.enemy-dying\)[^{]*\.enemy-spore-pop\s*\{\s*animation-name:\s*enemy-spore-pop-financial;/);
+        const kff = css.match(/@keyframes enemy-spore-pop-financial \{([\s\S]*?)\n\}/)[1];
+        expect(kff).toMatch(/\n\s*58\.33%\s*\{ opacity: 1;[^}]*steps\(7, jump-none\)/);
         expect(css).toMatch(/\.enemy\.enemy-at-base \.enemy-sprite-sheet\s*\{[^}]*animation-name:\s*enemy-sprite-run-attack;/);
         expect(css).toMatch(/@keyframes enemy-sprite-run-attack/);
         expect(css).toMatch(/\.fx-off \.enemy-spore-pop\s*\{\s*display:\s*none !important/);

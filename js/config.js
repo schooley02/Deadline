@@ -821,7 +821,7 @@ const CONFIG = {
     ZOMBIE_VISIBLE_MARGINS: {
         career:        { left: 0.094, right: 0.031 }, // realistic office worker 2026-12-05 (12-col atlas, mirrored to face left)
         creativity:    { left: 0.078, right: 0.070 },
-        financial:     { left: 0.109, right: 0.141 }, // bank robber 2026-10-19
+        financial:     { left: 0.180, right: 0 },     // realistic bank teller 2026-12-07 (240px cells; the dragged dolly runs past the box's right edge)
         health:        { left: 0.031, right: 0.219 }, // realistic nurse 2026-11-30 (12-col atlas, mirrored to face left)
         lifestyle:     { left: 0.031, right: 0.023 },
         relationships: { left: 0.047, right: 0.039 },
@@ -833,7 +833,7 @@ const CONFIG = {
     // edge. Measured 2026-11-12 from the attack rows' standing frames (bottom 10px above feetY), same 128px region as above.
     // Layout.feetDxPx slides each zombie left so that point sits FEET_LINE_CLEARANCE_PX past the front line. Drawn only, landscape only.
     ZOMBIE_FEET_INSET: {
-        career: 0.406, creativity: 0.273, financial: 0.359, health: 0.141, /* health: the IV pole's foot is her front-most point (2026-11-30); career re-measured 2026-12-05 */
+        career: 0.406, creativity: 0.273, financial: 0.523, health: 0.141, /* health: the IV pole's foot is her front-most point (2026-11-30); career re-measured 2026-12-05; financial 2026-12-07 = his front foot (the sack rests ahead of it on 2 of 12 attack frames and lands past the line on the hit) */
         lifestyle: 0.219, relationships: 0.047, spirituality: 0.328, other: 0.375,
     },
     FEET_LINE_CLEARANCE_PX: 4,

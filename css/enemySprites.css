@@ -371,7 +371,7 @@ body:not(.glance-strip) .enemy::after {
 body:not(.glance-strip) .enemy.enemy-dying::after { pointer-events: none; }
 .zombie-career        { --tap-l: 0.094; --tap-r: 0.031; } /* realistic office worker 2026-12-05 (fixed 2026-12-07: still had the cartoon margins) */
 .zombie-creativity    { --tap-l: 0.078; --tap-r: 0.070; }
-.zombie-financial     { --tap-l: 0.109; --tap-r: 0.141; }
+.zombie-financial     { --tap-l: 0.180; --tap-r: 0.000; } /* realistic bank teller 2026-12-07 */
 .zombie-health        { --tap-l: 0.031; --tap-r: 0.219; } /* realistic nurse 2026-11-30 (fixed 2026-12-07: still had the cartoon margins) */
 .zombie-lifestyle     { --tap-l: 0.031; --tap-r: 0.023; }
 .zombie-relationships { --tap-l: 0.047; --tap-r: 0.039; }

@@ -62,14 +62,15 @@
 /* Per-category cell size + frame counts (from Assets/Zombies/anim/*.json). */
 .zombie-other .enemy-sprite        { --cell: 156px; --n-walk: 7; --n-attack: 7; }
 .zombie-spirituality .enemy-sprite { --cell: 176px; --n-walk: 7; }
-.zombie-financial .enemy-sprite    { --n-idle: 9; } /* bank robber re-export 2026-10-19 */
+/* Financial (realistic redo 2026-12-07): 24-column atlas of 240px cells (the dolly behind him + the sack swung out in front make him
+   ~210px wide at the shared 2x scale); walk 24, idle 16, attack 12, defeat 17 frames; feet exact (no --dy). */
+.zombie-financial .enemy-sprite    { --cell: 240px; --cols: 24; --n-walk: 24; --n-idle: 16; --n-attack: 12; --n-death: 17; }
 /* Health (realistic redo 2026-11-30): 12-column atlas; walk 12, idle 8, attack 8, defeat 12 frames. */
 .zombie-health .enemy-sprite       { --cols: 12; --n-walk: 12; --n-idle: 8; --n-attack: 8; --n-death: 12; }
 /* Career (realistic redo 2026-12-05): 12-column atlas; walk 12, idle 8, attack 10, defeat 12 frames; feet exact (no --dy). */
 .zombie-career .enemy-sprite       { --cols: 12; --n-walk: 12; --n-idle: 8; --n-attack: 10; --n-death: 12; }
 
 /* Per-category feet calibration (see --dy-* above). relationships is already exact. */
-.zombie-financial .enemy-sprite     { --dy-walk: 6px;  --dy-idle: 6px;  --dy-attack: 4px; }
 .zombie-creativity .enemy-sprite    { --dy-walk: 0px;  --dy-idle: 2px;  --dy-attack: 2px; }
 .zombie-lifestyle .enemy-sprite     { --dy-walk: -2px; --dy-idle: 0px;  --dy-attack: 0px; }
 .zombie-other .enemy-sprite         { --dy-walk: 7px;  --dy-idle: 10px; --dy-attack: 10px; }
@@ -196,11 +197,22 @@
 .enemy.zombie-career.enemy-at-base:not(.enemy-dying):not(.time-preview-ghost) .enemy-spore-pop {
     animation-name: enemy-spore-pop-career;
 }
+/* Financial (2026-12-07): pops where the sack lands (attack frame 8 of 12 = 58.3% of the loop, sack at cell ~52,121 after the mirror). */
+.enemy.zombie-financial .enemy-spore-pop { --pop-x: 20px; --pop-y: 89px; }
+.enemy.zombie-financial.enemy-at-base:not(.enemy-dying):not(.time-preview-ghost) .enemy-spore-pop {
+    animation-name: enemy-spore-pop-financial;
+}
 @keyframes enemy-spore-pop {
     0%, 37.49% { opacity: 0; background-position: 0 0; }
     37.5%      { opacity: 1; background-position: 0 0; animation-timing-function: steps(7, jump-none); }
     93.75%     { opacity: 1; background-position: -448px 0; }
     93.76%, 100% { opacity: 0; background-position: -448px 0; }
+}
+@keyframes enemy-spore-pop-financial {
+    0%, 58.32% { opacity: 0; background-position: 0 0; }
+    58.33%     { opacity: 1; background-position: 0 0; animation-timing-function: steps(7, jump-none); }
+    99.9%      { opacity: 1; background-position: -448px 0; }
+    100%       { opacity: 0; background-position: -448px 0; }
 }
 @keyframes enemy-spore-pop-career {
     0%, 59.99% { opacity: 0; background-position: 0 0; }
