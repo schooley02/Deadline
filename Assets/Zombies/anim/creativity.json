@@ -35,5 +35,5 @@
       "loop": false
     }
   },
-  "source": "2026-12-08 realistic redo: musician zombie PixelLab strips (64x64 frames, drawn facing right; copies in Assets/Heroes/_source/realistic/anim/creative_zombie_*.png; the idle is Jeremy's touched-up export, walk / attack / defeat are the approved 2026-12-08 strips until he re-exports them) mirrored to face left, enlarged exactly 2x (nearest) at x+26 / y+28 in 180px cells (feet edge on row 154); the goo defeat (80x80, idle still at 16,13) at x-6 / y+2 so its first frames line up with the idle. Rows walk,idle,attack,death; 13 columns (2340px wide). Spore pop on the attack starts at frame 0 (spores spraying out of the sound hole after the strum on frame 7): css enemy-spore-pop-creativity."
+  "source": "2026-12-09: walk / attack / goo defeat rows swapped to Jeremy's touched-up PixelLab exports (same placement: mirrored to face left, exactly 2x, walk/attack at x+26 / y+28, defeat 80x80 at x+26 / y+2 so its first frames sit on the idle; visible extents and feet row unchanged). Idle = his touched-up export with the head bob (2026-12-08). Originals: 2026-12-08 realistic redo, musician zombie 64x64 strips (copies in Assets/Heroes/_source/realistic/anim/creative_zombie_*.png). Rows walk,idle,attack,death; 13 columns (2340px wide). Spore pop on the attack starts at frame 0: css enemy-spore-pop-creativity."
 }
