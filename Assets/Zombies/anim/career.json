@@ -31,9 +31,9 @@
     },
     "death": {
       "row": 3,
-      "frames": 12,
+      "frames": 9,
       "loop": false
     }
   },
-  "source": "2026-12-05 realistic redo: Jeremy's touched-up PixelLab exports (64x64 frames, drawn facing right; copies in Assets/Heroes/_source/realistic/anim/career_zombie_*_64x64.png) mirrored to face left, enlarged exactly 2x (nearest) at x+26 / y+28 in 180px cells (feet edge on row 154), rows walk,idle,attack,death. 12 columns (2160px wide), not 9. Spore pop on the attack starts at frame 7 (the briefcase thrust, 60% of the loop): css enemy-spore-pop-career."
+  "source": "2026-12-05 realistic redo: Jeremy's touched-up PixelLab exports (64x64 frames, drawn facing right; copies in Assets/Heroes/_source/realistic/anim/career_zombie_*_64x64.png) mirrored to face left, enlarged exactly 2x (nearest) at x+26 / y+28 in 180px cells (feet edge on row 154), rows walk,idle,attack,death. 12 columns (2160px wide), not 9. Spore pop on the attack starts at frame 7 (the briefcase thrust, 60% of the loop): css enemy-spore-pop-career. 2026-12-09: death row = the green-goo defeat (`_source/realistic/anim/career_zombie_defeat_goo_9f_80x80.png`), mirrored, exactly 2x, at x+18 / y+2 so its first two frames sit exactly on idle frame 0; 9 frames at 12 fps."
 }

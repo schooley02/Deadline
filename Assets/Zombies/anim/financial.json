@@ -31,9 +31,9 @@
     },
     "death": {
       "row": 3,
-      "frames": 17,
+      "frames": 9,
       "loop": false
     }
   },
-  "source": "2026-12-07 realistic redo: Jeremy's touched-up PixelLab exports (drawn facing right on mixed canvases, all left-anchored with the feet edge on row 60: idle 16 at 80x64, walk 24 at 96x64, attack 12 at 104x64, defeat 17 at 120x64; copies in Assets/Heroes/_source/realistic/anim/financial_zombie_*.png) enlarged exactly 2x (nearest) at x+7 / y+64 in 240px cells, then each cell mirrored to face left (feet edge on row 184 = cell - pad). 240px cells, not 180: with the dolly dragged behind him and the sack swung out in front he is ~210px wide at the shared 2x scale. Rows walk,idle,attack,death; 24 columns (5760px wide). Spore pop on the attack starts at frame 8 of 12 (the sack hit, 58.3% of the loop): css enemy-spore-pop-financial."
+  "source": "2026-12-07 realistic redo: Jeremy's touched-up PixelLab exports (drawn facing right on mixed canvases, all left-anchored with the feet edge on row 60: idle 16 at 80x64, walk 24 at 96x64, attack 12 at 104x64, defeat 17 at 120x64; copies in Assets/Heroes/_source/realistic/anim/financial_zombie_*.png) enlarged exactly 2x (nearest) at x+7 / y+64 in 240px cells, then each cell mirrored to face left (feet edge on row 184 = cell - pad). 240px cells, not 180: with the dolly dragged behind him and the sack swung out in front he is ~210px wide at the shared 2x scale. Rows walk,idle,attack,death; 24 columns (5760px wide). Spore pop on the attack starts at frame 8 of 12 (the sack hit, 58.3% of the loop): css enemy-spore-pop-financial. 2026-12-09: death row = the green-goo defeat (`_source/realistic/anim/financial_zombie_defeat_goo_9f_96x80.png`), mirrored, exactly 2x, at x+57 / y+32 so its first two frames sit exactly on idle frame 0; 9 frames at 12 fps."
 }

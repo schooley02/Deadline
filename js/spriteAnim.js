@@ -92,10 +92,10 @@ const SpriteAnim = (() => {
     // Death animation ([P2-GAME-010] Stage 2b, 2026-10-12): 9 frames, played
     // once at DEATH_FPS, holding the final splat frame (css/enemyAnim.css
     // `.enemy-dying`). Keep DEATH_FPS in sync with that rule.
-    // Health (realistic redo 2026-11-30) has a 12-frame defeat: --n-death in css/enemyAnim.css, `death.frames` in its
-    // atlas JSON (test/spriteAnim.test.js ties the three together). Same fps, so it plays for frames / 12 s.
+    // A category can override the frame count (--n-death in css/enemyAnim.css, `death.frames` in its atlas JSON;
+    // test/spriteAnim.test.js ties the three together). Since 2026-12-09 none does: every defeat is the 9-frame goo.
     const DEATH_FRAMES = 9;
-    const DEATH_FRAMES_BY_CATEGORY = { health: 12, career: 12, financial: 17 }; // career: realistic redo 2026-12-05; financial 2026-12-07 (1.42 s)
+    const DEATH_FRAMES_BY_CATEGORY = {}; // 2026-12-09: every zombie's defeat is the 9-frame green-goo explosion (Health 12, Career 12 and Financial 17 retired)
     const DEATH_FPS = 12;
     const DEATH_MS = Math.round(DEATH_FRAMES / DEATH_FPS * 1000);
 

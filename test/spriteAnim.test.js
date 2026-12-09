@@ -172,15 +172,11 @@ describe('assets, CSS and CONFIG stay in agreement', () => {
         });
     });
 
-    test('Health and Career deaths play 12 frames at 12 fps (1000 ms), Financial 17 (1417 ms); others keep 750 ms', () => {
-        const hz = makeEnemy(); hz.className = 'enemy zombie-sprite zombie-health has-anim-sprite';
-        const kz = makeEnemy(); kz.className = 'enemy zombie-sprite zombie-career has-anim-sprite';
-        const cz = makeEnemy(); cz.className = 'enemy zombie-sprite zombie-creativity has-anim-sprite';
-        expect(SpriteAnim.playDeath(hz)).toBe(1000);
-        expect(SpriteAnim.playDeath(kz)).toBe(1000);
-        expect(SpriteAnim.playDeath(cz)).toBe(750);
-        const fz = makeEnemy(); fz.className = 'enemy zombie-sprite zombie-financial has-anim-sprite';
-        expect(SpriteAnim.playDeath(fz)).toBe(1417); // Financial 2026-12-07: 17 frames at 12 fps
+    test('every zombie death is the 9-frame goo at 12 fps (750 ms) (2026-12-09)', () => {
+        ['health', 'career', 'financial', 'creativity'].forEach((cat) => {
+            const z = makeEnemy(); z.className = `enemy zombie-sprite zombie-${cat} has-anim-sprite`;
+            expect(SpriteAnim.playDeath(z)).toBe(750);
+        });
     });
 
     test('spore pop overlay: attached as a child of the sprite window, shown on the attack only, in step with the attack loop', () => {

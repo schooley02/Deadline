@@ -64,11 +64,11 @@
 .zombie-spirituality .enemy-sprite { --cell: 176px; --n-walk: 7; }
 /* Financial (realistic redo 2026-12-07): 24-column atlas of 240px cells (the dolly behind him + the sack swung out in front make him
    ~210px wide at the shared 2x scale); walk 24, idle 16, attack 12, defeat 17 frames; feet exact (no --dy). */
-.zombie-financial .enemy-sprite    { --cell: 240px; --cols: 24; --n-walk: 24; --n-idle: 16; --n-attack: 12; --n-death: 17; }
+.zombie-financial .enemy-sprite    { --cell: 240px; --cols: 24; --n-walk: 24; --n-idle: 16; --n-attack: 12; }
 /* Health (realistic redo 2026-11-30): 12-column atlas; walk 12, idle 8, attack 8, defeat 12 frames. */
-.zombie-health .enemy-sprite       { --cols: 12; --n-walk: 12; --n-idle: 8; --n-attack: 8; --n-death: 12; }
+.zombie-health .enemy-sprite       { --cols: 12; --n-walk: 12; --n-idle: 8; --n-attack: 8; }
 /* Career (realistic redo 2026-12-05): 12-column atlas; walk 12, idle 8, attack 10, defeat 12 frames; feet exact (no --dy). */
-.zombie-career .enemy-sprite       { --cols: 12; --n-walk: 12; --n-idle: 8; --n-attack: 10; --n-death: 12; }
+.zombie-career .enemy-sprite       { --cols: 12; --n-walk: 12; --n-idle: 8; --n-attack: 10; }
 /* Creative musician (realistic redo 2026-12-08): 13-column atlas; walk 12, idle 13, attack 8, goo defeat 9 frames; feet exact (no --dy). */
 .zombie-creativity .enemy-sprite   { --cols: 13; --n-walk: 12; --n-idle: 13; --n-attack: 8; }
 
@@ -152,7 +152,7 @@
 .enemy.enemy-dying .enemy-sprite-sheet {
     --row: 3;
     --dy: var(--dy-walk); /* death frames start where the walk/idle poses stood; the splat then spreads below */
-    --frames: var(--n-death); /* 9 by default; Health 12 (SpriteAnim.DEATH_FRAMES_BY_CATEGORY) */
+    --frames: var(--n-death); /* 9 for every zombie: the green-goo defeat (2026-12-09) */
     --fps: 12 !important; /* beats .fx-reduced's slow-down: removal timing is frames / 12 fps */
     animation: enemy-sprite-death var(--sprite-dur) steps(var(--n-death), jump-none) forwards !important;
 }
