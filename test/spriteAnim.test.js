@@ -198,6 +198,11 @@ describe('assets, CSS and CONFIG stay in agreement', () => {
         expect(css).toMatch(/\.enemy\.zombie-financial\.enemy-at-base:not\(\.enemy-dying\)[^{]*\.enemy-spore-pop\s*\{\s*animation-name:\s*enemy-spore-pop-financial;/);
         const kff = css.match(/@keyframes enemy-spore-pop-financial \{([\s\S]*?)\n\}/)[1];
         expect(kff).toMatch(/\n\s*58\.33%\s*\{ opacity: 1;[^}]*steps\(7, jump-none\)/);
+        // Creative (2026-12-08): spores spray out of the sound hole on attack frame 0 of 8 (the strum lands on frame 7)
+        expect(css).toMatch(/\.enemy\.zombie-creativity\.enemy-at-base:not\(\.enemy-dying\)[^{]*\.enemy-spore-pop\s*\{\s*animation-name:\s*enemy-spore-pop-creativity;/);
+        const kfc = css.match(/@keyframes enemy-spore-pop-creativity \{([\s\S]*?)\n\}/)[1];
+        expect(kfc).toMatch(/\n\s*0%\s*\{ opacity: 1;[^}]*steps\(7, jump-none\)/);
+        expect(kfc).toMatch(/87\.5%, 100% \{ opacity: 0;/);
         expect(css).toMatch(/\.enemy\.enemy-at-base \.enemy-sprite-sheet\s*\{[^}]*animation-name:\s*enemy-sprite-run-attack;/);
         expect(css).toMatch(/@keyframes enemy-sprite-run-attack/);
         expect(css).toMatch(/\.fx-off \.enemy-spore-pop\s*\{\s*display:\s*none !important/);

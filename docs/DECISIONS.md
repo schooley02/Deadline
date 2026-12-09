@@ -4,6 +4,13 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-12-08 (Creative ZOMBIE wired) -- Claude app session, Opus 5.5
+
+- **Creative musician zombie wired** (Jeremy: "wire in all of the touched up creative zombie animations, including the idle one"): `Assets/Zombies/anim/creativity.png` = 13 columns x 4 rows of 180px cells (2340x720), mirrored to face left, exactly 2x at x+26 / y+28, rows walk 12 / idle 13 / attack 8 / defeat 9. The goo defeat (80x80 canvas, idle still at 16,13) placed at x-6 / y+2 so frames 0-1 match the idle pixel for pixel. Feet exact (no --dy). Defeat uses the shared 9 frames / 750 ms, so no `DEATH_FRAMES_BY_CATEGORY` entry.
+- **Which art:** only the idle had been re-exported (re-saved in `_source` by another session); PixelLab's API was not reachable (no key this session), so walk / attack / defeat are the approved 2026-12-08 strips. Swapping a row later is one rebuild. Alternative rejected: waiting for every export (the idle was ready and the other three were already approved).
+- **Spore pop timing:** starts on attack frame 0, where the drawn spores spray out of the sound hole after the strum lands on frame 7, and runs 7 pop frames (87.5% of the loop) at the spray point (cell ~66,106 after the mirror). Alternative rejected: starting on the strum frame 7 (only 1/8 of the loop would be left for the 7-frame pop).
+- **Numbers measured from the atlas** with the same method that reproduces Career's (bodyBox 38/32/149/153, 0.094 / 0.031, 0.406): margins left 0.266 / right 0.031, feet inset 0.203, tap insets set to match. sw v462 -> v463. Test: `spriteAnim.test.js` checks the Creative pop rule + keyframes.
+
 ## 2026-12-08 (Creative trio ANIMATED; every zombie defeat = original green-goo explosion; raider flying-V) -- Claude app session, Fable 5.1, art only
 
 - **Every zombie's defeat is the original game's green-goo explosion (Jeremy: "it's just more satisfying that way"):** rebuilt from the old `Assets/Zombies/anim/creativity.png` death row (scaled to the new 64-px character size, snapped to the kit fungus greens): 2 frames of the zombie's idle still, the first burst over the body with the props still peeking out, then pure goo down to a flat puddle, 9 frames at 12 fps on a canvas wide enough that nothing clips (80x80; Financial 96x80). Done for Creative and REDONE for Health, Career and Financial (strips `_source/realistic/anim/*_zombie_defeat_goo_9f_*.png`; on the Objects as "defeat (goo)", old defeats kept as "defeat OLD (lie down)"). Alternatives rejected: PixelLab-drawn explosions (too cartoonish and symmetrical, three takes), keeping the per-category lie-down defeats.

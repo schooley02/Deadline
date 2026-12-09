@@ -3,29 +3,30 @@
   "image": "creativity.png",
   "frameWidth": 180,
   "frameHeight": 180,
+  "columns": 13,
   "characterSize": 128,
   "facing": "left",
   "feetY": 154,
   "bodyBox": {
-    "left": 36,
-    "top": 28,
-    "right": 144,
-    "bottom": 154
+    "left": 60,
+    "top": 32,
+    "right": 149,
+    "bottom": 153
   },
   "animations": {
     "walk": {
       "row": 0,
-      "frames": 9,
+      "frames": 12,
       "loop": true
     },
     "idle": {
       "row": 1,
-      "frames": 7,
+      "frames": 13,
       "loop": true
     },
     "attack": {
       "row": 2,
-      "frames": 9,
+      "frames": 8,
       "loop": true
     },
     "death": {
@@ -34,5 +35,5 @@
       "loop": false
     }
   },
-  "source": "PixelLab exports in anim/_source/ (rotation rows dropped)"
+  "source": "2026-12-08 realistic redo: musician zombie PixelLab strips (64x64 frames, drawn facing right; copies in Assets/Heroes/_source/realistic/anim/creative_zombie_*.png; the idle is Jeremy's touched-up export, walk / attack / defeat are the approved 2026-12-08 strips until he re-exports them) mirrored to face left, enlarged exactly 2x (nearest) at x+26 / y+28 in 180px cells (feet edge on row 154); the goo defeat (80x80, idle still at 16,13) at x-6 / y+2 so its first frames line up with the idle. Rows walk,idle,attack,death; 13 columns (2340px wide). Spore pop on the attack starts at frame 0 (spores spraying out of the sound hole after the strum on frame 7): css enemy-spore-pop-creativity."
 }

@@ -69,9 +69,10 @@
 .zombie-health .enemy-sprite       { --cols: 12; --n-walk: 12; --n-idle: 8; --n-attack: 8; --n-death: 12; }
 /* Career (realistic redo 2026-12-05): 12-column atlas; walk 12, idle 8, attack 10, defeat 12 frames; feet exact (no --dy). */
 .zombie-career .enemy-sprite       { --cols: 12; --n-walk: 12; --n-idle: 8; --n-attack: 10; --n-death: 12; }
+/* Creative musician (realistic redo 2026-12-08): 13-column atlas; walk 12, idle 13, attack 8, goo defeat 9 frames; feet exact (no --dy). */
+.zombie-creativity .enemy-sprite   { --cols: 13; --n-walk: 12; --n-idle: 13; --n-attack: 8; }
 
 /* Per-category feet calibration (see --dy-* above). relationships is already exact. */
-.zombie-creativity .enemy-sprite    { --dy-walk: 0px;  --dy-idle: 2px;  --dy-attack: 2px; }
 .zombie-lifestyle .enemy-sprite     { --dy-walk: -2px; --dy-idle: 0px;  --dy-attack: 0px; }
 .zombie-other .enemy-sprite         { --dy-walk: 7px;  --dy-idle: 10px; --dy-attack: 10px; }
 .zombie-spirituality .enemy-sprite  { --dy-walk: 2px;  --dy-idle: 2px;  --dy-attack: 2px; }
@@ -202,6 +203,12 @@
 .enemy.zombie-financial.enemy-at-base:not(.enemy-dying):not(.time-preview-ghost) .enemy-spore-pop {
     animation-name: enemy-spore-pop-financial;
 }
+/* Creative (2026-12-08): pops where the spores spray out of the sound hole after the strum (attack frame 0 of 8, runs 7 frames
+   = 87.5% of the loop; spray at cell ~66,106 after the mirror). */
+.enemy.zombie-creativity .enemy-spore-pop { --pop-x: 34px; --pop-y: 74px; }
+.enemy.zombie-creativity.enemy-at-base:not(.enemy-dying):not(.time-preview-ghost) .enemy-spore-pop {
+    animation-name: enemy-spore-pop-creativity;
+}
 @keyframes enemy-spore-pop {
     0%, 37.49% { opacity: 0; background-position: 0 0; }
     37.5%      { opacity: 1; background-position: 0 0; animation-timing-function: steps(7, jump-none); }
@@ -213,6 +220,11 @@
     58.33%     { opacity: 1; background-position: 0 0; animation-timing-function: steps(7, jump-none); }
     99.9%      { opacity: 1; background-position: -448px 0; }
     100%       { opacity: 0; background-position: -448px 0; }
+}
+@keyframes enemy-spore-pop-creativity {
+    0%         { opacity: 1; background-position: 0 0; animation-timing-function: steps(7, jump-none); }
+    87.49%     { opacity: 1; background-position: -448px 0; }
+    87.5%, 100% { opacity: 0; background-position: -448px 0; }
 }
 @keyframes enemy-spore-pop-career {
     0%, 59.99% { opacity: 0; background-position: 0 0; }
