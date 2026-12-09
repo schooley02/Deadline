@@ -4,6 +4,14 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-12-09 (goo defeats wired for every zombie; Creative raider + zombie art finals) -- Claude app session, Opus 5.5 / Fable 5.1
+
+- **Every wired zombie now plays the 9-frame green-goo defeat** (Health, Career, Financial joined Creative): their 12 / 12 / 17-frame lie-down rows replaced, `DEATH_FRAMES_BY_CATEGORY` emptied, so every defeat lasts 750 ms. The goo is the same 7 splash frames for every zombie (Jeremy, 2026-12-08: "they can be the same"); only the first frames (the idle still) differ. Alternative rejected: per-zombie goo variants.
+- **Creative zombie atlas uses all four of Jeremy's touched-up exports** (walk, attack, defeat swapped 2026-12-09; idle = his export with a code head bob he asked for: head lags the chest one frame and dips 1 px on the exhale, hair tips lag one more frame).
+- **Creative raider sneak walk + attack redrawn from the locked V still** after patch-recolouring PixelLab's grey-blue arms failed three times (it kept catching the V, the shoulder pads and the face paint). New approach, Jeremy's call: PixelLab redraws the key from the still, then only a straight nearest-colour snap to the still's palette (steel pixels to the still's steel, everything else to the rest). The attack's rise and return were regenerated from the new sneak key so they hand off pixel-exact; Jeremy then touched up all five raider animations and those exports are the finals (`_source/realistic/anim/creative_raider_*`).
+- **PixelLab Objects: saving GIFs flattens semi-transparent pixels** (the 44/22 glow halo became opaque light green); save animations through `pixelart_workbench split` -> `save_to_asset` instead, which keeps alpha. Every semi-transparent animation was re-saved that way.
+- **Stray holes are fixed per frame** (enclosed transparent specks inside the silhouette, 31 across the raider set); legitimate gaps (the V wing triangle, between the legs, the sprint armpit) are kept.
+
 ## 2026-12-08 (Creative ZOMBIE wired) -- Claude app session, Opus 5.5
 
 - **Creative musician zombie wired** (Jeremy: "wire in all of the touched up creative zombie animations, including the idle one"): `Assets/Zombies/anim/creativity.png` = 13 columns x 4 rows of 180px cells (2340x720), mirrored to face left, exactly 2x at x+26 / y+28, rows walk 12 / idle 13 / attack 8 / defeat 9. The goo defeat (80x80 canvas, idle still at 16,13) placed at x-6 / y+2 so frames 0-1 match the idle pixel for pixel. Feet exact (no --dy). Defeat uses the shared 9 frames / 750 ms, so no `DEATH_FRAMES_BY_CATEGORY` entry.
