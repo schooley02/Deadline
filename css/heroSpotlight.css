@@ -128,6 +128,7 @@
 .hero-spotlight--atlas[data-category="health"] { --hero-feet: 162px; } /* realistic redo 2026-11-30: Health atlas feet edge on row 162 (other atlases 140) */
 .hero-spotlight--atlas[data-category="career"] { --hero-feet: 162px; } /* realistic redo 2026-12-05: Career atlas feet edge on row 162 too */
 .hero-spotlight--atlas[data-category="financial"] { --hero-feet: 162px; } /* realistic redo 2026-12-07: Financial atlas feet edge on row 162 too */
+.hero-spotlight--atlas[data-category="creativity"] { --hero-feet: 162px; } /* realistic redo 2026-12-09: Creative atlas feet edge on row 162 too */
 .hero-spotlight--atlas[data-category="lifestyle"] { --hero-fit: 1; }
 .hero-spotlight--atlas[data-category="other"] { --hero-fit: 1; }
 .hero-spotlight--atlas[data-category="relationships"] { --hero-fit: 1; }
@@ -180,6 +181,16 @@
 .hero-spotlight[data-category="financial"] .hero-sprite[data-anim="hurt"] { --hero-oneshot-fps: 8; }
 .hero-spotlight[data-category="financial"] .hero-sprite[data-anim="levelup"] { --hero-oneshot-fps: 12; }
 .hero-spotlight[data-category="financial"] .hero-sprite[data-anim="hurtloop"] { --hero-oneshot-fps: 8; }
+/* Creative musician (realistic redo 2026-12-09): attack 29 / hurt 9 / levelup 33 frames; idle 6 fps, every other row 12 fps (Jeremy's
+   speed pick). KEEP IN SYNC with CONFIG.HERO_ONESHOT_FRAME_OVERRIDES and CONFIG.HERO_FPS_OVERRIDES.creativity. */
+.hero-spotlight[data-category="creativity"] .hero-sprite[data-anim="attack"] { --hero-oneshot-frames: 29; }
+.hero-spotlight[data-category="creativity"] .hero-sprite[data-anim="hurt"] { --hero-oneshot-frames: 9; }
+.hero-spotlight[data-category="creativity"] .hero-sprite[data-anim="levelup"] { --hero-oneshot-frames: 33; }
+.hero-spotlight[data-category="creativity"] .hero-sprite[data-anim="hurtloop"] { --hero-oneshot-frames: 9; }
+.hero-spotlight[data-category="creativity"] .hero-sprite[data-anim="attack"] { --hero-oneshot-fps: 12; }
+.hero-spotlight[data-category="creativity"] .hero-sprite[data-anim="hurt"] { --hero-oneshot-fps: 12; }
+.hero-spotlight[data-category="creativity"] .hero-sprite[data-anim="levelup"] { --hero-oneshot-fps: 12; }
+.hero-spotlight[data-category="creativity"] .hero-sprite[data-anim="hurtloop"] { --hero-oneshot-fps: 12; }
 .hero-sprite-sheet {
     position: absolute;
     left: 0;
@@ -205,7 +216,9 @@
 .hero-spotlight[data-category="financial"] .hero-sprite { --hero-fps: 6; } /* 8-frame breathing idle = 1.33 s */
 .hero-spotlight[data-category="financial"] .hero-sprite-sheet { width: 5576px; } /* 34 x 164 */
 .hero-spotlight[data-category="creativity"] .hero-sprite-sheet { background-image: url('../Assets/Heroes/anim/creativity.png'); }
-.hero-spotlight[data-category="creativity"] .hero-sprite { --hero-idle-frames: 7; }
+.hero-spotlight[data-category="creativity"] .hero-sprite { --hero-idle-frames: 17; }
+.hero-spotlight[data-category="creativity"] .hero-sprite { --hero-fps: 6; } /* 17-frame harmonica idle = 2.83 s */
+.hero-spotlight[data-category="creativity"] .hero-sprite-sheet { width: 5412px; } /* 33 x 164 */
 .hero-spotlight[data-category="career"] .hero-sprite-sheet { background-image: url('../Assets/Heroes/anim/career.png'); }
 .hero-spotlight[data-category="career"] .hero-sprite { --hero-idle-frames: 24; }
 .hero-spotlight[data-category="career"] .hero-sprite { --hero-fps: 12; } /* 24-frame breathe-then-sip loop = 2 s */
@@ -244,6 +257,15 @@
     32.075% { transform: translate3d(-2624px, 0, 0); }
     100%    { transform: translate3d(-2624px, 0, 0); }
 }
+/* Creative KO (2026-12-09): 13 frames at 12 fps (1.083 s), then the same 3 s hold = 4.083 s; 1.083 / 4.083 = 26.531%. */
+.hero-spotlight[data-category="creativity"] .hero-sprite[data-anim="ko"] .hero-sprite-sheet {
+    animation: hero-ko-creativity 4.083s linear infinite;
+}
+@keyframes hero-ko-creativity {
+    0%      { transform: translate3d(0, 0, 0); animation-timing-function: steps(13, jump-none); }
+    26.531% { transform: translate3d(-1968px, 0, 0); }
+    100%    { transform: translate3d(-1968px, 0, 0); }
+}
 
 /* attack / hurt / levelup: play the row once, hold the last frame; script returns the hero to idle/KO afterwards. */
 .hero-sprite[data-anim="attack"] .hero-sprite-sheet,
@@ -268,11 +290,13 @@
 .fx-off .hero-sprite[data-anim="ko"] .hero-sprite-sheet { transform: translate3d(-1312px, 0, 0); }
 .fx-off .hero-spotlight[data-category="career"] .hero-sprite[data-anim="ko"] .hero-sprite-sheet { transform: translate3d(-1476px, 0, 0); }
 .fx-off .hero-spotlight[data-category="financial"] .hero-sprite[data-anim="ko"] .hero-sprite-sheet { transform: translate3d(-2624px, 0, 0); }
+.fx-off .hero-spotlight[data-category="creativity"] .hero-sprite[data-anim="ko"] .hero-sprite-sheet { transform: translate3d(-1968px, 0, 0); }
 @media (prefers-reduced-motion: reduce) {
     .hero-sprite-sheet { animation: none !important; }
     .hero-sprite[data-anim="ko"] .hero-sprite-sheet { transform: translate3d(-1312px, 0, 0); }
     .hero-spotlight[data-category="career"] .hero-sprite[data-anim="ko"] .hero-sprite-sheet { transform: translate3d(-1476px, 0, 0); }
     .hero-spotlight[data-category="financial"] .hero-sprite[data-anim="ko"] .hero-sprite-sheet { transform: translate3d(-2624px, 0, 0); }
+    .hero-spotlight[data-category="creativity"] .hero-sprite[data-anim="ko"] .hero-sprite-sheet { transform: translate3d(-1968px, 0, 0); }
 }
 
 /* Portrait glance strip: 92px church window (art x 92..184 at 1:1). */
@@ -340,6 +364,8 @@ li.hero-selected-list-item {
 .hero-notice-art[data-category="other"] .hero-sprite-sheet { background-image: url('../Assets/Heroes/anim/other.png'); }
 .hero-notice-art[data-category="career"] .hero-sprite-sheet { background-image: url('../Assets/Heroes/anim/career.png'); }
 .hero-notice-art[data-category="creativity"] .hero-sprite-sheet { background-image: url('../Assets/Heroes/anim/creativity.png'); }
+.hero-notice-art[data-category="creativity"] .hero-sprite-sheet { width: 5412px; } /* 33 x 164 (realistic redo 2026-12-09) */
+.hero-notice-art[data-category="creativity"] .hero-sprite[data-anim="levelup"] { --hero-oneshot-frames: 33; --hero-oneshot-fps: 12; }
 .hero-notice-art[data-category="financial"] .hero-sprite-sheet { background-image: url('../Assets/Heroes/anim/financial.png'); }
 .hero-notice-art[data-category="financial"] .hero-sprite-sheet { width: 5576px; } /* 34 x 164 (realistic redo 2026-12-07) */
 .hero-notice-art[data-category="financial"] .hero-sprite[data-anim="levelup"] { --hero-oneshot-frames: 28; --hero-oneshot-fps: 12; }

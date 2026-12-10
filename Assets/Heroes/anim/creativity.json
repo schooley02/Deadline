@@ -5,23 +5,23 @@
   "frameHeight": 164,
   "characterSize": 128,
   "facing": "right",
-  "feetY": 140,
+  "feetY": 162,
   "bodyBox": {
-    "left": 18,
-    "top": 24,
-    "right": 146,
-    "bottom": 140
+    "left": 21,
+    "top": 4,
+    "right": 149,
+    "bottom": 164
   },
   "animations": {
     "idle": {
       "row": 0,
-      "frames": 7,
+      "frames": 17,
       "loop": true
     },
     "attack": {
       "row": 1,
-      "frames": 9,
-      "loop": true
+      "frames": 29,
+      "loop": false
     },
     "hurt": {
       "row": 2,
@@ -30,15 +30,23 @@
     },
     "levelup": {
       "row": 3,
-      "frames": 9,
+      "frames": 33,
       "loop": false
     },
     "ko": {
       "row": 4,
-      "frames": 9,
+      "frames": 13,
       "loop": false
     }
   },
-  "note": "ko: plays once; the game holds the last frame CONFIG.HERO_KO_HOLD_MS then restarts. hurt/levelup: play once. Frame counts may be < 9 (CSS --hero-<anim>-frames per category).",
-  "source": "PixelLab exports re-padded to 164px cells with feet on row 140; rotation rows dropped; rows reordered idle,attack,hurt,levelup,ko"
+  "fps": {
+    "idle": 6,
+    "attack": 12,
+    "hurt": 12,
+    "levelup": 12,
+    "ko": 12
+  },
+  "note": "Creative musician realistic redo 2026-12-09 (Jeremy's speed pick, CONFIG.HERO_FPS_OVERRIDES.creativity): idle 6 fps (17-frame harmonica loop, 2.83 s), attack 12 (2.42 s; the guitar smashes down on frame index 15 = 1250 ms, CONFIG.CANVAS_THUMP_DELAY_OVERRIDES.creativity), hurt + hurtloop 12 (0.75 s), levelup 12 (2.75 s), ko 12 (1.08 s, then the shared CONFIG.HERO_KO_HOLD_MS; own keyframes hero-ko-creativity, 13 frames). attack does not loop (hero attacks fire once; it ends back on the idle pose). 33 columns (5412px wide), not 9.",
+  "source": "2026-12-09 realistic redo: the five 64x80 strips in _source/realistic/anim/creative_hero_{idle_17f,attack_29f,hurt_9f,levelup_33f,ko_13f}_64x80.png, enlarged 2x (nearest) and placed at x+21 / y+4 in 164px cells (boots centred near x=82, feet edge on row 162); rows idle,attack,hurt,levelup,ko",
+  "columns": 33
 }

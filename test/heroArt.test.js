@@ -227,7 +227,8 @@ describe('assets + cache list', () => {
         expect(meta.animations.idle.row).toBe(0);
         // KO keyframes assume 9 frames, except Career (realistic redo 2026-12-05: 10 frames, own hero-ko-career keyframes)
         // and Financial (2026-12-07: 17 frames, own hero-ko-financial keyframes)
-        const koN = ({ career: 10, financial: 17 })[cat] || 9;
+        // and Creative (2026-12-09: 13 frames, own hero-ko-creativity keyframes)
+        const koN = ({ career: 10, financial: 17, creativity: 13 })[cat] || 9;
         expect(meta.animations.ko).toMatchObject({ row: 4, frames: koN, loop: false });
         expect(rows.map(r => r.row).sort()).toEqual([0, 1, 2, 3, 4]);
 
@@ -389,5 +390,53 @@ describe('Financial realistic redo atlas (2026-12-07)', () => {
     test('the screen thump waits for the sack hit (frame 13 at 12 fps = 1000 ms)', () => {
         expect(CONFIG.CANVAS_THUMP_DELAY_OVERRIDES.financial).toBe(Math.round(12 / FPS.attack * 1000));
         expect(HeroSpotlight.thumpDelayMs({ category: 'financial' }, CONFIG)).toBe(1000);
+    });
+});
+
+describe('Creative musician realistic redo atlas (2026-12-09)', () => {
+    const meta = JSON.parse(read('Assets/Heroes/anim/creativity.json'));
+    const FPS = { idle: 6, attack: 12, hurt: 12, levelup: 12, ko: 12 };
+    test('33 columns; idle 17, attack 29, hurt 9, levelup 33, ko 13; feet on row 162; attack does not loop', () => {
+        expect(meta.columns).toBe(33);
+        expect(meta.feetY).toBe(162);
+        expect(meta.animations.idle.frames).toBe(17);
+        expect(meta.animations.attack).toMatchObject({ row: 1, frames: 29, loop: false });
+        expect(meta.animations.hurt.frames).toBe(9);
+        expect(meta.animations.levelup.frames).toBe(33);
+        expect(meta.animations.ko.frames).toBe(13);
+        expect(css).toMatch(/\.hero-spotlight--atlas\[data-category="creativity"\] \{ --hero-feet: 162px; \}/);
+        expect(css).toMatch(/\.hero-spotlight\[data-category="creativity"\] \.hero-sprite-sheet \{ width: 5412px; \}/);
+        expect(css).toMatch(/\.hero-spotlight\[data-category="creativity"\] \.hero-sprite \{ --hero-idle-frames: 17; \}/);
+    });
+    test('idle 6 fps, every other row 12 fps (config <-> css)', () => {
+        expect(CONFIG.HERO_FPS_OVERRIDES.creativity).toEqual(FPS);
+        expect(css).toMatch(new RegExp(`\\.hero-spotlight\\[data-category="creativity"\\] \\.hero-sprite \\{ --hero-fps: ${FPS.idle}; \\}`));
+        [['attack', 29, FPS.attack], ['hurt', 9, FPS.hurt], ['levelup', 33, FPS.levelup], ['hurtloop', 9, FPS.hurt]].forEach(([k, n, f]) => {
+            expect(css).toMatch(new RegExp(`\\.hero-spotlight\\[data-category="creativity"\\] \\.hero-sprite\\[data-anim="${k}"\\] \\{ --hero-oneshot-frames: ${n}; \\}`));
+            expect(css).toMatch(new RegExp(`\\.hero-spotlight\\[data-category="creativity"\\] \\.hero-sprite\\[data-anim="${k}"\\] \\{ --hero-oneshot-fps: ${f}; \\}`));
+        });
+        expect(HeroSpotlight.oneShotMs('attack', 'creativity', CONFIG)).toBe(Math.round(29 / FPS.attack * 1000));
+        expect(HeroSpotlight.oneShotMs('levelup', 'creativity', CONFIG)).toBe(Math.round(33 / FPS.levelup * 1000));
+        expect(HeroSpotlight.oneShotMs('hurt', 'creativity', CONFIG)).toBe(Math.round(9 / FPS.hurt * 1000));
+    });
+    test('KO: 13 frames once at 12 fps, then the shared hold, never looping without it', () => {
+        const play = 13 / FPS.ko;
+        const total = play + CONFIG.HERO_KO_HOLD_MS / 1000;
+        const m = css.match(/data-category="creativity"\] \.hero-sprite\[data-anim="ko"\] \.hero-sprite-sheet \{[^}]*animation:\s*hero-ko-creativity\s+([\d.]+)s\s+linear\s+infinite/);
+        expect(m).not.toBeNull();
+        expect(Number(m[1])).toBeCloseTo(total, 2);
+        const block = css.match(/@keyframes hero-ko-creativity \{([\s\S]*?)\n\}/)[1];
+        const stops = [...block.matchAll(/([\d.]+)%\s*\{\s*transform:\s*translate3d\((-?\d+)(?:px)?/g)].map(x => [Number(x[1]), Number(x[2])]);
+        expect(stops).toEqual([[0, 0], [expect.closeTo(play / total * 100, 2), -12 * 164], [100, -12 * 164]]);
+        expect(block).toMatch(/steps\(13, jump-none\)/);
+        expect(css).toMatch(/\.fx-off \.hero-spotlight\[data-category="creativity"\] \.hero-sprite\[data-anim="ko"\] \.hero-sprite-sheet \{ transform: translate3d\(-1968px/);
+    });
+    test('the level-up notice uses the 33-column sheet, 33 frames at 12 fps', () => {
+        expect(css).toMatch(/\.hero-notice-art\[data-category="creativity"\] \.hero-sprite-sheet \{[^}]*width: 5412px;/);
+        expect(css).toMatch(/\.hero-notice-art\[data-category="creativity"\] \.hero-sprite\[data-anim="levelup"\] \{ --hero-oneshot-frames: 33; --hero-oneshot-fps: 12; \}/);
+    });
+    test('the screen thump waits for the guitar smash (frame index 15 at 12 fps = 1250 ms)', () => {
+        expect(CONFIG.CANVAS_THUMP_DELAY_OVERRIDES.creativity).toBe(Math.round(15 / FPS.attack * 1000));
+        expect(HeroSpotlight.thumpDelayMs({ category: 'creativity' }, CONFIG)).toBe(1250);
     });
 });
