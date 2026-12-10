@@ -170,6 +170,14 @@ const TimeSliderView = (() => {
         return !!(target && typeof target.closest === 'function' && target.closest('.view-look-fx'));
     }
 
+    // The forecast TARGET tag + reticle (css/dayPager.css, js/ui/dayPagerView.js addTargetMarker) only exist on a later
+    // day's page, which is always "away", so holding them froze the pulse for good (2026-12-10, Jeremy: "it doesn't
+    // pulse"). They keep pulsing; reduced motion / Effects off still switch the animation off in the CSS.
+    function isTargetAnim(anim) {
+        const target = anim && anim.effect ? anim.effect.target : null;
+        return !!(target && typeof target.closest === 'function' && target.closest('.forecast-target'));
+    }
+
     function lookDragging() {
         return typeof ViewTimeLookView !== 'undefined' && !!ViewTimeLookView
             && typeof ViewTimeLookView.scrubDirection === 'function' && ViewTimeLookView.scrubDirection() !== 0;
@@ -182,6 +190,10 @@ const TimeSliderView = (() => {
         scrubbedAnims.forEach((anim) => { if (anim.playState === 'idle') scrubbedAnims.delete(anim); }); // finished / removed
         const dragging = lookDragging();
         root.getAnimations({ subtree: true }).forEach((anim) => {
+            if (isTargetAnim(anim)) {
+                if (scrubbedAnims.has(anim)) { anim.playbackRate = 1; scrubbedAnims.delete(anim); }
+                return;
+            }
             if (dragging && isLookAnim(anim)) {
                 if (scrubbedAnims.has(anim)) { anim.playbackRate = 1; scrubbedAnims.delete(anim); }
                 return;

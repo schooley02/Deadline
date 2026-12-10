@@ -173,6 +173,7 @@ const DayPagerView = (() => {
 
     function clearGhostSprites() {
         shownGhosts = [];
+        shownGhostSig = '';
         if (!deps.gameCanvasEl) return;
         deps.gameCanvasEl.querySelectorAll('.day-pager-ghost').forEach(el => el.remove());
     }
@@ -322,10 +323,21 @@ const DayPagerView = (() => {
 
     // The ghosts currently on the canvas, in sprite order (so a scrub can reposition them by index).
     let shownGhosts = [];
+    // What the ghosts on the canvas were built from (refreshViewedGhosts skips a rebuild when nothing changed) and the
+    // clock they stand at (the slider's spot on the viewed day), so a rebuild keeps them where they were.
+    let shownGhostSig = '';
+    let ghostPreviewTime = null;
+
+    function ghostSignature(ghosts) {
+        return JSON.stringify((ghosts || []).map(g => [g.key, g.name, g.category, !!g.isHabit, !!g.ownsPriority,
+            g.dueTime ? new Date(g.dueTime).getTime() : null, g.startTime ? new Date(g.startTime).getTime() : null]));
+    }
 
     function renderGhostCanvas(ghosts, previewTime) {
         clearGhostSprites();
         shownGhosts = ghosts.slice();
+        shownGhostSig = ghostSignature(ghosts);
+        ghostPreviewTime = previewTime;
         if (!deps.gameCanvasEl) return;
         ghosts.forEach((ghost, i) => {
             deps.gameCanvasEl.appendChild(buildGhostSprite(ghost, previewTime, ghosts, i));
@@ -761,6 +773,7 @@ const DayPagerView = (() => {
     // Slider drag on a viewed day: slide that day's ghosts to `time` (no rebuild, no damage preview).
     function previewGhostsAt(time) {
         if (!deps || !deps.gameCanvasEl || viewedDayOffset === 0) return;
+        ghostPreviewTime = time;
         const sprites = deps.gameCanvasEl.querySelectorAll('.day-pager-ghost');
         sprites.forEach((el, i) => { if (shownGhosts[i]) positionGhostSprite(el, shownGhosts[i], time); });
     }
@@ -782,6 +795,24 @@ const DayPagerView = (() => {
     // already guards itself; also safe to call before init() (deps null).
     // 2026-11-03: in the continuous list it also refreshes the later-day
     // sections, which are built from the same definitions the strip counts.
+    // A later day is on screen and the player changed something (2026-12-10, Jeremy: "when I add the first priority,
+    // the ring and label over their head doesn't show until I reset the time and then view ahead again"): the ghosts
+    // were built when the day was opened, so a new task, a new / removed priority or a moved due time never reached
+    // the canvas. Rebuilds that day's ghosts (and, in paged mode, its rows) when what they are built from changed,
+    // keeping the slider's spot. No-op on Today and Yesterday (Yesterday is a fixed snapshot). Returns true on a rebuild.
+    function refreshViewedGhosts() {
+        if (!deps || viewedDayOffset <= 0) return false;
+        const currentGameDate = deps.getCurrentGameDate();
+        const ghosts = DayPager.conjureGhostsForDay(conjureDeps(), currentGameDate, viewedDayOffset);
+        if (ghostSignature(ghosts) === shownGhostSig) return false;
+        const bounds = DayPager.dayBoundsForOffset(currentGameDate, viewedDayOffset);
+        const time = ghostPreviewTime || startOfViewedDay(bounds);
+        renderGhostCanvas(ghosts, time);
+        if (!isContinuous()) renderGhostAgenda(ghosts, 'Nothing scheduled');
+        setDayScopedTaskCount(ghosts.length);
+        return true;
+    }
+
     function refreshWeekStrip() {
         if (!deps) return;
         renderWeekStrip();
@@ -861,6 +892,7 @@ const DayPagerView = (() => {
         ghostRowsHtml,
         futureSectionsHtml,
         refreshWeekStrip,
+        refreshViewedGhosts,
     };
 })();
 

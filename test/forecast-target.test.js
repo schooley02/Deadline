@@ -105,6 +105,37 @@ describe('day pager: the TARGET marker on the canvas', () => {
         expect(document.querySelectorAll('.forecast-target').length).toBe(0);
     });
 
+    test('marking a priority while the later day is on screen shows the TARGET at once (2026-12-10)', () => {
+        setup();
+        view.goToOffset(2);
+        expect(ghost('n').classList.contains('forecast-target')).toBe(false);
+        active.find(i => i.id === 'n').isHighPriority = true;
+        expect(view.refreshViewedGhosts()).toBe(true);
+        expect(ghost('n').classList.contains('forecast-target')).toBe(true);
+        expect(document.querySelectorAll('.target-label').length).toBe(2);
+        // A new task added for that day shows up too, and a refresh with nothing changed rebuilds nothing.
+        active.push(task('m', at(5, 18), { isHighPriority: true }));
+        expect(view.refreshViewedGhosts()).toBe(true);
+        expect(ghost('m').classList.contains('forecast-target')).toBe(true);
+        const before = ghost('m');
+        expect(view.refreshViewedGhosts()).toBe(false);
+        expect(ghost('m')).toBe(before);
+    });
+
+    test('a refresh keeps the slider spot on that day, and does nothing on Today or Yesterday', () => {
+        setup();
+        view.goToOffset(2);
+        view.previewGhostsAt(at(5, 15, 30));
+        const leftBefore = ghost('n').style.left;
+        active.find(i => i.id === 'n').isHighPriority = true;
+        view.refreshViewedGhosts();
+        expect(ghost('n').style.left).toBe(leftBefore);
+        view.goToOffset(0);
+        expect(view.refreshViewedGhosts()).toBe(false);
+        view.goToOffset(-1);
+        expect(view.refreshViewedGhosts()).toBe(false);
+    });
+
     test('a tap on a target ghost still opens its card', async () => {
         setup();
         view.goToOffset(2);
@@ -115,6 +146,14 @@ describe('day pager: the TARGET marker on the canvas', () => {
         card.querySelector('[data-action="close"]').click();
         await new Promise(r => setTimeout(r, 0));
         expect(document.querySelector('.ghost-card-overlay')).toBeNull();
+    });
+});
+
+describe('wiring: the priority pips refresh rebuilds a later day\'s ghosts (2026-12-10)', () => {
+    test('script.js refreshPrioritySlots calls DayPagerView.refreshViewedGhosts on a later day', () => {
+        const src = fs.readFileSync(path.join(__dirname, '../script.js'), 'utf8');
+        const fn = src.slice(src.indexOf('function refreshPrioritySlots()'));
+        expect(fn.slice(0, fn.indexOf('PrioritySlotsView.render('))).toMatch(/offset > 0[^\n]*DayPagerView\.refreshViewedGhosts\(\)/);
     });
 });
 

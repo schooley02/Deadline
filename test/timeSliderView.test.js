@@ -455,6 +455,24 @@ describe('everything on the canvas holds still while the slider is away from now
         expect(loop.playbackRate).toBe(1);
     });
 
+    test('the forecast TARGET pulse keeps running on a later day (2026-12-10, Jeremy: "it doesn\'t pulse")', () => {
+        const ghost = document.createElement('div');
+        ghost.className = 'forecast-target';
+        const label = document.createElement('span');
+        ghost.appendChild(label);
+        const pulse = fakeAnim();
+        pulse.effect.target = label;
+        const loop = fakeAnim();
+        mountCanvas([pulse, loop]).appendChild(ghost);
+        const { deps } = makeDeps({ deps: { getViewedDayOffset: () => 2, getViewedDayStart: () => new Date(2026, 10, 14) } });
+        TimeSliderView.init(deps);
+        TimeSliderView.holdAnimations();
+        expect(loop.playbackRate).toBe(0);
+        expect(pulse.playbackRate).toBe(1);
+        TimeSliderView.holdAnimations(); // every tick: still running
+        expect(pulse.playbackRate).toBe(1);
+    });
+
     test('live (not away): the tick hook touches nothing', () => {
         const loop = fakeAnim();
         const canvas = mountCanvas([loop]);

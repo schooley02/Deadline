@@ -2598,6 +2598,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // Momentum Build B (2026-11-11, moved here from the week strip 2026-11-13): today's mark (secured / not yet) sits beside the
         // priority pips and only on TODAY (it says nothing about any other day); its tap opens the Barricade window.
         const isToday = offset === 0;
+        // A later day on screen: rebuild its ghosts if a task / priority changed, so the TARGET marker shows at once (2026-12-10).
+        if (offset > 0 && typeof DayPagerView.refreshViewedGhosts === 'function') DayPagerView.refreshViewedGhosts();
         PrioritySlotsView.render(el, slots, {
             perDay: rowDeps.perDay, word, readOnly: offset < 0,
             momentum: isToday ? momentumNow() : null,
