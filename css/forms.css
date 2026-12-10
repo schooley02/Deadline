@@ -156,3 +156,6 @@
 
 /* "Anytime" task checkbox (2026-11-02): a greyed Due Time box shows the fixed 11:59 PM. */
 .time-pair input[type="time"]:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Already done (2026-12-10): the Add Task boxes an "Already done" task does not use, and its Time Logged field, hide with [hidden]. */
+.form-row[hidden], .form-row-group[hidden], .already-done-time[hidden] { display: none; }

@@ -4406,6 +4406,9 @@ document.addEventListener('DOMContentLoaded', () => {
             sortAndRenderActiveList,
             // Priority slots (Build B): Add Task marks after the task exists, so the slot rules apply.
             setPriority: (id, on) => Items.setPriority(id, on, itemsDeps()),
+            // Already done (2026-12-10): Add Task completes the new task at once and sets its Time Logged.
+            completeItem: (id) => Items.completeItem(id, itemsDeps()),
+            setLoggedTime: (id, ms) => setLoggedTime(id, ms),
             priorityRowDeps,
             updateTaskCountDisplay,
             managementWindows, populateTasksWindow,

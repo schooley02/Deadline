@@ -536,11 +536,46 @@ const Forms = (() => {
             </div>
             ${anytimeRowHtml({ id: 'modalTaskAnytime' })}
             ${startDueTimeGroupHtml({ startId: 'modalStartTime', dueId: 'modalDueTime', startValue: '', dueValue: defaultDueTime, dueAttrs: `data-prefilled="${defaultDueTime}"` })}
+            ${alreadyDoneRowHtml()}
             <div class="modal-buttons">
                 <button id="modalAddTaskButton" class="primary-button">Add Task</button>
                 <button class="secondary-button" onclick="closeModal()">Cancel</button>
             </div>
         `;
+    }
+
+    // Already done (2026-12-10, Jeremy): a task that came up and got finished before it was ever added (a client call
+    // that took 30 minutes). Ticking the box hides the date and time boxes and shows a Time Logged field; Add Task then
+    // makes the task due today (Anytime, so it is on time), completes it at once (normal points and XP) and logs the time.
+    const ALREADY_DONE_HIDES = ['#modalDueDate', '#modalTaskAnytime', '#modalStartTime'];
+    function alreadyDoneRowHtml() {
+        return `<div class="form-row priority-row already-done-row">
+                <input type="checkbox" id="modalTaskAlreadyDone">
+                <label for="modalTaskAlreadyDone">Already done</label>
+            </div>
+            <div class="already-done-time" id="modalTaskDoneTime" hidden>
+                ${loggedTimeHtml({ idPrefix: 'modalDoneLogged', ms: 0, note: 'How long it took. Added and completed today.' })}
+            </div>`;
+    }
+    // Shows / hides the parts of the Add Task form that an "Already done" task does not use. Safe when anything is missing.
+    function applyAlreadyDone(modal) {
+        if (!modal) return;
+        const box = modal.querySelector('#modalTaskAlreadyDone');
+        const on = !!(box && box.checked);
+        ALREADY_DONE_HIDES.forEach(sel => {
+            const el = modal.querySelector(sel);
+            const row = el ? (el.closest('.form-row-group') || el.closest('.form-row')) : null;
+            if (row) row.hidden = on;
+        });
+        const time = modal.querySelector('#modalTaskDoneTime');
+        if (time) time.hidden = !on;
+        const btn = modal.querySelector('#modalAddTaskButton');
+        if (btn) btn.textContent = on ? 'Add as Done' : 'Add Task';
+    }
+    // Today's date as YYYY-MM-DD (local), for an "Already done" task.
+    function todayDateStr(now) {
+        const d = now || new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     // Habit-type icons (2026-11-04, Jeremy: option A): Build = hammer, Break = broken chain. Drawn like the pencil and
@@ -716,6 +751,16 @@ const Forms = (() => {
                 const addTaskBtn = modal.querySelector('#modalAddTaskButton');
                 // Priority slots (Build B): live "N of 3 left" for the chosen due day; disabled at 0.
                 bindPriorityRow(modal, 'modalTaskHighPriority', 'modalDueDate', deps);
+                const doneBox = modal.querySelector('#modalTaskAlreadyDone');
+                if (doneBox) doneBox.addEventListener('change', () => {
+                    // The priority row counts slots for the chosen due day; an "Already done" task is always due today.
+                    const dateEl = modal.querySelector('#modalDueDate');
+                    if (doneBox.checked && dateEl && dateEl.value !== todayDateStr()) {
+                        dateEl.value = todayDateStr();
+                        dateEl.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                    applyAlreadyDone(modal);
+                });
 
                 if (addTaskBtn) {
                     addTaskBtn.addEventListener('click', () => {
@@ -731,6 +776,24 @@ const Forms = (() => {
                         const dueDate = dateInput ? dateInput.value : '';
                         const dueTime = timeInput ? timeInput.value : '17:00';
                         const anytimeInput = modal.querySelector('#modalTaskAnytime');
+                        const doneInput = modal.querySelector('#modalTaskAlreadyDone');
+                        const alreadyDone = !!(doneInput && doneInput.checked);
+
+                        if (alreadyDone) {
+                            if (!name) { showFormError('Task Name is required.', nameInput); return; }
+                            const spent = readLoggedTime('modalDoneLogged');
+                            if (spent.error) { showFormError(spent.error, modal.querySelector('#modalDoneLoggedHours')); return; }
+                            const doneData = deps.createTaskItemData(name, category, false, todayDateStr(), ANYTIME_DUE_TIME, undefined, undefined, true);
+                            deps.addItemToGame(doneData);
+                            if (wantsPriority && typeof deps.setPriority === 'function') deps.setPriority(doneData.id, true);
+                            else if (wantsPriority && priorityInput) doneData.isHighPriority = true;
+                            if (typeof deps.completeItem === 'function') deps.completeItem(doneData.id);
+                            if (spent.ms > 0 && typeof deps.setLoggedTime === 'function') deps.setLoggedTime(doneData.id, spent.ms);
+                            deps.sortAndRenderActiveList();
+                            if (typeof deps.updateTaskCountDisplay === 'function') deps.updateTaskCountDisplay();
+                            Modal.closeModal();
+                            return;
+                        }
                         const isAnytime = !!(anytimeInput && anytimeInput.checked);
 
                         if (!name || !dueDate) {
@@ -1011,6 +1074,8 @@ const Forms = (() => {
         loggedTimeMinutes,
         loggedTimeHtml,
         readLoggedTime,
+        alreadyDoneRowHtml,
+        applyAlreadyDone,
     };
 })();
 
