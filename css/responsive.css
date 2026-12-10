@@ -190,10 +190,27 @@
     .time-slider-seam {
         order: -2;
         flex: 0 0 auto;
+        /* The + button (2026-12-10, Jeremy: "the plus button covers the time slider refresh button on landscape on
+           mobile"): the bar keeps an empty slot at its right end, 16px gap + 48px button + 8px, and the + sits in it,
+           so the slider and the Now button end before it. */
+        padding-right: calc(var(--space-4) + 48px + var(--space-2));
     }
 
     .week-strip-row {
         order: -1;
+    }
+
+    /* The + itself in phone landscape: always the 48px phone size (wide phones are over 768px, which would give the
+       56px desktop size), 16px from the right, and centred on the slider bar (the bar is the last thing on screen). */
+    .fab {
+        width: 48px;
+        height: 48px;
+        font-size: 20px;
+    }
+
+    .fab-container {
+        right: var(--space-4);
+        bottom: max(var(--space-1), calc((var(--seam-stack-h, 54px) - 48px) / 2));
     }
 }
 
