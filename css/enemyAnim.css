@@ -209,6 +209,12 @@
 .enemy.zombie-creativity.enemy-at-base:not(.enemy-dying):not(.time-preview-ghost) .enemy-spore-pop {
     animation-name: enemy-spore-pop-creativity;
 }
+/* Frozen (2026-12-10, Jeremy: "the spores bursting on attack need to not show when the zombie is frozen"): an iced zombie, or one
+   struggling out of the ice, is not attacking (css/enemyIce.css holds its attack frames), so no spores either. */
+.enemy.enemy-iced .enemy-spore-pop,
+.enemy.enemy-thawing .enemy-spore-pop {
+    display: none !important;
+}
 @keyframes enemy-spore-pop {
     0%, 37.49% { opacity: 0; background-position: 0 0; }
     37.5%      { opacity: 1; background-position: 0 0; animation-timing-function: steps(7, jump-none); }
