@@ -4,6 +4,19 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-12-11 (Relationships trio ANIMATED: bride / zombie groom / raider groom) -- Claude app session, Fable 5.1, art only
+
+- **All 14 Relationships animations drawn in PixelLab (`animate_object` v3 from his touched-up Objects) and saved onto the three Objects' animation groups** for his frame-by-frame touch-up; strips in `_source/realistic/anim/relationships_*`. Frame counts / sizes in ART_STYLE "Relationships wedding-party sets". No code, no balance change.
+- **Bride attack strikes a target in front of her, not the ground** (Jeremy); knife never changes hands in any animation (he rejected every hand-switch take).
+- **Bride level up = knife thrown into the ground with the knife hand only** (elbow-only cock, snap straight, knife hand-to-ground in one frame, handle up), then a two-handed bouquet smell, then the bridal toss behind her. Rejected: pumping the bouquet (she looked like she grew and shrank), dropping the knife, arm swung back, hand switch, an oversized / too-skinny arm. The arm frames 2-5 are code-drawn key poses on PixelLab idle frames; v21 (an outline fix) made it worse, so **v20 stays on the Object and Jeremy touches it up himself**.
+- **Bride KO = knees then collapse forward with the veil draping over her face**, same beat as the other heroes. Hurt = flinch with the knife up and head turned, bouquet dropped and picked up (from where she holds it, not behind her), everything on one ground line.
+- **Zombie groom idle / walk: a spore falls out from BEHIND the hat's brim** (the opening faces away), the spores stuck to the hat stay put, rear arm loose, one groan. Rejected: spore from the hand, from the top surface of the hat, pasted hat / spore clusters (read as copy-paste), a busy talking mouth, a bright popping halo. Walk v6 = one fresh PixelLab cycle from the still after the patched versions got worse.
+- **Zombie attack = hand into the hat, fistful of spores, thrown at the enemy** (replaces the hat-swing / claw idea). Defeat = shared goo explosion, Career goo frames 3-8 reused per the 2026-12-08 rule.
+- **Raider attack: only the chain (far / right) arm reaches back first, takes the slack out, then lifts the ball into the overhead swing** (Jeremy, after a take where the ball moved with the arm from frame 1); near arm kept from the first take. Spliced from three PixelLab clips (reach / lift / swing / drag back).
+- **Raider taunt: cuffed (far) arm straight up, ball whirled in a flat circle round the fist like a helicopter, free hand pointing, mouth still, body still moving, motion trail behind the ball** (his reference video). Ball / chain / trail are code-drawn orbit frames on the PixelLab body (v8) because PixelLab kept shooting the ball up or spinning it the wrong way; the trail direction was flipped once at his request.
+- **Raider run: ball hugged to the chest, slack chain loop swinging** (Jeremy, after the first take held the ball too low with no chain). Drawn by giving PixelLab a start frame with the chain loop drawn on. He picked the grey-link take as drawn over two rust-brown recolours (the still's chain colour vanished against the trousers).
+- **Housekeeping on the Objects:** all helper / rejected animation groups deleted; each Object now holds only the approved set.
+
 ## 2026-12-09 (late night) (Creative HERO wired) -- Claude app session, Opus 5.5
 
 - **Speed pick (Jeremy):** idle 6 fps (17-frame harmonica loop, 2.83 s); attack, hurt (+ hurtloop), level up and KO all 12 fps. Stored as per-row `CONFIG.HERO_FPS_OVERRIDES.creativity`, same shape as Financial.
