@@ -4,6 +4,14 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-12-11 (evening) (Spirituality trio STILLS locked: preacher hero / nun zombie / monk raider) -- Claude app session, Fable 5.1, art only
+
+- **Spirituality = three different people, all Hispanic** (Jeremy): hero country PREACHER, zombie NUN, raider hooded MONK. Why: he wanted the variety and a Hispanic trio; the old "Nun" category look moved to the zombie. Rejected: the robed Catholic priest (cassock) for the hero, the meditation / yoga teacher concept.
+- **Preacher hero = short-sleeve black clergy shirt + white tab collar + purple stole, simple wooden cross staff, small brown Bible.** Why: "small country town church preacher", not robes; brown Bible so it reads on black; every larger Bible rejected. The stole stays because the collar alone vanished in most no-stole takes.
+- **Nun zombie rules:** crucifix held low in both hands clasped together; both hands stay on it in every animation; spores only on the hands and the bottom of the shaft, never above the hands (the cross must stay readable); calm face for walk / idle, open jaw only for the attack; shredded hem with bare shins (ZB12). **No attack-key still** -- the attack gets animated from the idle because PixelLab split the hands or lengthened the crucifix on every raised take.
+- **Monk raider = hood up over black scrap armor, cape, edge-on forearm shield, rusty iron-pipe cross staff vertical in the idle, bloody spear point only, cross head clean.** Why: he picked the pipe cross from a 16-design staff pack, liked RA08's shield and RC15's cape, and after seeing both said no blood on the cross.
+- **Lineup method kept:** `create_image_pro` 64x64 with the matching Health still as style + scale, 16 candidates a call; targeted `inpaint_image` for single-prop changes; code only for head swaps, speckle clean-up and the fungus pass.
+
 ## 2026-12-11 (Relationships trio ANIMATED: bride / zombie groom / raider groom) -- Claude app session, Fable 5.1, art only
 
 - **All 14 Relationships animations drawn in PixelLab (`animate_object` v3 from his touched-up Objects) and saved onto the three Objects' animation groups** for his frame-by-frame touch-up; strips in `_source/realistic/anim/relationships_*`. Frame counts / sizes in ART_STYLE "Relationships wedding-party sets". No code, no balance change.
