@@ -4,6 +4,14 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-12-12 (Other trio STILLS locked: everyman hero / zombie / raider) -- Claude app session, Fable 5.1, art only
+
+- **Other = the current Other hero made realistic, one man in all three versions** (Jeremy: "make this person look like an everyman", then "more like the current one, but realistic"): olive field jacket, dark tee, jeans, red sneakers, short dark hair. Why: the cartoon Other hero already read as a regular guy; a hoodie-and-backpack stranger (round 1) did not feel like him. Rejected: backpack ("he doesn't need a backpack"), the bat rested on the ground.
+- **Signature props = baseball bat + trash can lid shield** (the lid was Jeremy's idea, "to use as a shield"). The lid gives him a block for the hurt animation like the nurse's case and the office worker's umbrella; raider version = nails through the bat, blood on the lid.
+- **Zombie fungus = one big hump cluster on the upper back bursting through the jacket, one small pod per hand, one on the shin** (Jeremy: "not so many spores on the arms and one big one somewhere ... like a hunch back with the cluster having bursted through his jacket"). Done in PixelLab by inpainting the hump patch over a kit stamp, then the Lab glow pass (he asked for the PixelLab version over the code stamp, "more organic"). Why: a single landmark cluster reads at a glance and is one thing to track through the animations.
+- **Raider face = R12's half-painted face on R11's body**, copied pixel for pixel in code (same rows, 1 px apart). Why: he liked R11's armor, blood and lid and R12's war paint; a transplant cost nothing where an inpaint would have cost 10 generations.
+- **Budget note:** this trio used about 60 of the 94 generations left for the cycle (hero 2 lineups, zombie 1 lineup + 2 inpaints, raider 1 lineup); 14 remain until the reset on the 19th, so the Other animations wait for the refill.
+
 ## 2026-12-11 (evening) (Spirituality trio STILLS locked: preacher hero / nun zombie / monk raider) -- Claude app session, Fable 5.1, art only
 
 - **Spirituality = three different people, all Hispanic** (Jeremy): hero country PREACHER, zombie NUN, raider hooded MONK. Why: he wanted the variety and a Hispanic trio; the old "Nun" category look moved to the zombie. Rejected: the robed Catholic priest (cassock) for the hero, the meditation / yoga teacher concept.
