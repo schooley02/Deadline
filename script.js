@@ -2544,7 +2544,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function handleEnemyClick(itemId) {
-        if (!State.isGameOver()) spotlightHeroForItem(itemId, { hold: true });
+        if (!State.isGameOver()) {
+            // A second tap on the already-selected enemy releases the selection (the card still opens), 2026-12-16.
+            if (heroSelectedItemId === itemId && HeroSpotlight.getCurrentRoutineId() !== null) HeroSpotlight.dismiss();
+            else spotlightHeroForItem(itemId, { hold: true });
+        }
         Popups.handleEnemyClick(itemId, popupsDeps());
         showEnemyRing(itemId);
     }
