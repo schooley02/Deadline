@@ -153,9 +153,9 @@ Non-Functional Requirements
 Monetization
 Freemium Model:
 * Free tier: Core functionality, limited routine slots, standard features
-* Premium tier: Unlimited routine slots, premium zombie skins, advanced analytics, cloud sync, exclusive tokens
+* Premium tier: premium zombie skins, advanced analytics, cloud sync (2026-12-16: "unlimited routine slots" and "exclusive tokens" CUT; real money never buys items or progression, see docs/ECONOMY.md "Monetization")
 In-App Purchases:
-* Token bundles (Pushback, Cheat Day, Sick Day, Skip Day tokens)
+* (CUT 2026-12-16) Token bundles: real money never buys items, see docs/ECONOMY.md "Monetization"
 * Cosmetic upgrades (base themes, enemy skins, particle effects)
 * Seasonal content and exclusive achievements
 Development Phases
