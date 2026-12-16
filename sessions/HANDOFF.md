@@ -12,8 +12,8 @@ Newest entry at TOP. Every session appends one entry before ending (use `/end-se
 ```
 
 ## 2026-12-16 (late) -- Selected enemy keeps its ring + glow (Sonnet 5.5, Claude app, code)
-**Did:** the enemy tied to the held selection (row tap or canvas tap) keeps the white ground ring + glow; hover ring made thin/dim/still. Files: js/enemyRing.js (`markSelected`, `HELD`), script.js (`syncHeroSelectionRows` calls it), css/enemyStatus.css, css/enemySprites.css, css/glanceStrip.css, sw.js v472, test/enemyRing.test.js (+7). DECISIONS 2026-12-16 (selected enemy).
-**State:** 24 related suites green in a cloud clone; full suite not run on the real tree. Headless browser confirmed selected ring/glow/z; hover and portrait-strip halo not seen visually. Not phone-checked; clear the service worker first (v472).
+**Did:** the enemy tied to the held selection (row tap or canvas tap) keeps the white ground ring + glow; hover ring made thin/dim/still. Files: js/enemyRing.js (`markSelected`, `HELD`), script.js (`syncHeroSelectionRows` calls it), css/enemyStatus.css, css/enemySprites.css, css/glanceStrip.css, sw.js v473 (v472 ring, v473 second canvas tap releases the selection), test/enemyRing.test.js (+7). DECISIONS 2026-12-16 (selected enemy).
+**State:** 24 related suites green in a cloud clone; full suite not run on the real tree. Headless browser confirmed selected ring/glow/z; hover and portrait-strip halo not seen visually. Not phone-checked; clear the service worker first (v473). The second-tap release has no test (script.js wiring).
 **Next:** phone check; then purchase undo build / decoy-theft rule before Raider Build B.
 **Watch out:** `enemy-selected` is deliberately NOT stripped by `EnemyRing.clear`; only `markSelected` moves it.
 
