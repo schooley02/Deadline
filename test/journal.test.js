@@ -105,6 +105,27 @@ describe('edit and remove', () => {
         expect(Journal.edit(s, 'nope', 'x', NOW)).toBe(false);
         expect(s.days['2026-11-13'][0].edited).toBe(NOW + 1000);
     });
+    // Journal edit Build 1 (2026-12-15): the Edit window can also set the face on a note about a day.
+    test('a level sets the entry mood, keeps its words, and counts as a change on its own', () => {
+        const s = Journal.fresh();
+        const e = Journal.add(s, { dayKey: '2026-11-13', text: 'first', about: 'day', mood: [2, 5, 9] }, NOW);
+        expect(Journal.edit(s, e.id, 'first', NOW + 1000, 2000, 4)).toBe(true); // text unchanged, face moved
+        expect(s.days['2026-11-13'][0]).toMatchObject({ text: 'first', mood: [4, 5, 9], edited: NOW + 1000 });
+        expect(Journal.edit(s, e.id, 'first', NOW + 2000, 2000, 4)).toBe(false); // same face: nothing to store
+        expect(Journal.edit(s, e.id, 'second', NOW + 3000, 2000, 1)).toBe(true); // both at once
+        expect(s.days['2026-11-13'][0]).toMatchObject({ text: 'second', mood: [1, 5, 9], edited: NOW + 3000 });
+    });
+    test('a first face on a note that had none, and a level outside 1-5 or missing leaves the mood alone', () => {
+        const s = Journal.fresh();
+        const e = Journal.add(s, { dayKey: '2026-11-13', text: 'first', about: 'day' }, NOW);
+        expect(s.days['2026-11-13'][0].mood).toBeNull();
+        expect(Journal.edit(s, e.id, 'first', NOW + 1, 2000, 9)).toBe(false);
+        expect(Journal.edit(s, e.id, 'first', NOW + 2, 2000, null)).toBe(false);
+        expect(Journal.edit(s, e.id, 'first', NOW + 3, 2000, 2.5)).toBe(false);
+        expect(s.days['2026-11-13'][0].mood).toBeNull();
+        expect(Journal.edit(s, e.id, 'first', NOW + 4, 2000, 3)).toBe(true);
+        expect(s.days['2026-11-13'][0].mood).toEqual([3, 0, 0]);
+    });
     test('remove deletes one note and drops an emptied day', () => {
         const s = Journal.fresh();
         const a = Journal.add(s, { dayKey: '2026-11-13', text: 'a', about: 'day' }, NOW);

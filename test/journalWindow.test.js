@@ -135,6 +135,98 @@ describe('write / edit / delete', () => {
         expect(document.querySelector('.journal-note-overlay')).not.toBeNull();
         expect(document.querySelector('[data-journal-error]').hidden).toBe(false);
     });
+    // Journal edit Build 1 (2026-12-15, Jeremy: the Edit window "should be the same info as in the check in windows").
+    test('Edit of a note about a CLOSED day shows its own five faces, pressed at the entry\'s level, and saves the new one', async () => {
+        const s = store();
+        Journal.edit(s, Journal.forDay(s, '2026-11-11')[0].id, 'End of day words', 3000, 2000, 3); // that day's note felt "Meh"
+        const d = deps(s, { onEdit: jest.fn(() => true), isToday: () => false });
+        JournalView.renderWindow(host(), d);
+        click(host().querySelector('[data-journal-edit]'));
+        await tick();
+        const faces = document.querySelectorAll('[data-journal-level]');
+        expect(faces).toHaveLength(5);
+        expect(document.querySelector('[data-journal-level="3"]').getAttribute('aria-pressed')).toBe('true');
+        click(document.querySelector('[data-journal-level="5"]'));
+        expect(document.querySelector('[data-journal-level="5"]').getAttribute('aria-pressed')).toBe('true');
+        expect(document.querySelector('[data-journal-level="3"]').getAttribute('aria-pressed')).toBe('false');
+        click(document.querySelector('[data-journal-save]'));
+        expect(d.onEdit).toHaveBeenCalledWith(expect.any(String), 'End of day words', 5);
+    });
+    test('Edit of a note about TODAY mounts the host\'s real picker instead, and reports the face it leaves', async () => {
+        const s = store();
+        const picked = [];
+        const d = deps(s, {
+            isToday: (dayKey) => dayKey === '2026-11-11',
+            mountMood: jest.fn((holder, onPick) => { holder.innerHTML = '<button type="button" id="realFace">real picker</button>'; picked.push(onPick); }),
+            onEdit: jest.fn(() => true),
+        });
+        JournalView.renderWindow(host(), d);
+        click(host().querySelector('[data-journal-edit]'));
+        await tick();
+        expect(d.mountMood).toHaveBeenCalledTimes(1);
+        expect(document.getElementById('realFace')).not.toBeNull();
+        expect(document.querySelectorAll('[data-journal-level]')).toHaveLength(0); // the picker's own faces, not ours
+        picked[0](4); // the picker logged a check-in at "Good"
+        click(document.querySelector('[data-journal-save]'));
+        expect(d.onEdit).toHaveBeenCalledWith(expect.any(String), 'End of day words', 4);
+    });
+    test('Edit of a note about a task keeps the read-only snapshot line and offers no faces', async () => {
+        const d = deps(store(), { isToday: () => false });
+        JournalView.renderWindow(host(), d);
+        click(host().querySelectorAll('[data-journal-edit]')[1]); // the 2026-11-10 item note, mood [2, 0, 0]
+        await tick();
+        expect(document.querySelector('[data-journal-mood]').textContent).toContain('Mood today: Bad');
+        expect(document.querySelectorAll('[data-journal-level]')).toHaveLength(0);
+        expect(document.querySelector('[data-journal-faces]')).toBeNull();
+    });
+    test('a note about a day with no mood yet opens with no face pressed and saves nothing extra when none is tapped', async () => {
+        const d = deps(store(), { isToday: () => false, onEdit: jest.fn(() => true) });
+        JournalView.renderWindow(host(), d);
+        click(host().querySelector('[data-journal-edit]'));
+        await tick();
+        expect(document.querySelectorAll('[aria-pressed="true"][data-journal-level]')).toHaveLength(0);
+        click(document.querySelector('[data-journal-save]'));
+        expect(d.onEdit).toHaveBeenCalledWith(expect.any(String), 'End of day words', null);
+    });
+    test('a mood-only edit goes through on an emptied box, and keeps the old text', async () => {
+        const s = store();
+        const id = Journal.forDay(s, '2026-11-11')[0].id;
+        const d = deps(s, { isToday: () => false, onEdit: jest.fn((entryId, text, level) => Journal.edit(s, entryId, text, 9, 2000, level)) });
+        JournalView.renderWindow(host(), d);
+        click(host().querySelector('[data-journal-edit]'));
+        await tick();
+        document.querySelector('[data-journal-text]').value = '';
+        document.querySelector('[data-journal-text]').dispatchEvent(new Event('input'));
+        click(document.querySelector('[data-journal-level="5"]'));
+        click(document.querySelector('[data-journal-save]'));
+        expect(d.onEdit).toHaveBeenCalledWith(id, '', 5);
+        expect(Journal.find(s, id).entry).toMatchObject({ text: 'End of day words', mood: [5, 0, 0] });
+        expect(document.querySelector('.journal-note-overlay')).toBeNull();
+    });
+    test('an emptied box with no face tapped is still Skip', async () => {
+        const d = deps(store(), { isToday: () => false, onEdit: jest.fn(() => true) });
+        JournalView.renderWindow(host(), d);
+        click(host().querySelector('[data-journal-edit]'));
+        await tick();
+        document.querySelector('[data-journal-text]').value = '';
+        document.querySelector('[data-journal-text]').dispatchEvent(new Event('input'));
+        click(document.querySelector('[data-journal-save]'));
+        expect(d.onEdit).not.toHaveBeenCalled();
+        expect(document.querySelector('.journal-note-overlay')).toBeNull();
+    });
+    test('an emptied box with the face it already had is Skip too (nothing moved)', async () => {
+        const s = store();
+        Journal.edit(s, Journal.forDay(s, '2026-11-11')[0].id, 'End of day words', 3000, 2000, 3);
+        const d = deps(s, { isToday: () => false, onEdit: jest.fn(() => true) });
+        JournalView.renderWindow(host(), d);
+        click(host().querySelector('[data-journal-edit]'));
+        await tick();
+        document.querySelector('[data-journal-text]').value = '';
+        document.querySelector('[data-journal-text]').dispatchEvent(new Event('input'));
+        click(document.querySelector('[data-journal-level="3"]'));
+        click(document.querySelector('[data-journal-save]'));
+        expect(d.onEdit).not.toHaveBeenCalled();
+    });
     test('Delete asks first: Keep leaves it, Delete removes it and redraws', async () => {
         const s = store();
         const d = deps(s, { onDelete: jest.fn((id) => Journal.remove(s, id)), confirmDelete: jest.fn(() => Promise.resolve(false)) });

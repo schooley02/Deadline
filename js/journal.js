@@ -122,13 +122,27 @@ const Journal = (() => {
         return null;
     }
 
-    /** Change an entry's text. Empty text keeps the old text and returns false. Stamps `edited`. */
-    function edit(store, id, text, now, maxChars) {
+    /**
+     * Change an entry's text and, when `level` is given, the face on the entry itself (Journal edit Build 1, 2026-12-15: the Edit
+     * window carries the mood the check-in window had). Empty text keeps the old text; a level outside 1-5 leaves the mood alone.
+     * A level that differs from the entry's own keeps its feeling / context words, exactly like a same-hour mood re-tap.
+     * Returns true when anything changed, and stamps `edited` then.
+     */
+    function edit(store, id, text, now, maxChars, level) {
         const hit = find(store, id);
+        if (!hit) return false;
         const t = cleanText(text, maxChars);
-        if (!hit || !t) return false;
-        if (t === hit.entry.text) return false;
-        hit.entry.text = t;
+        let changed = false;
+        if (t && t !== hit.entry.text) { hit.entry.text = t; changed = true; }
+        const lv = Number(level);
+        if (lv >= 1 && lv <= 5 && Math.floor(lv) === lv) {
+            const prev = Array.isArray(hit.entry.mood) ? hit.entry.mood : null;
+            if (!prev || prev[0] !== lv) {
+                hit.entry.mood = cleanMood([lv, prev ? prev[1] : 0, prev ? prev[2] : 0]);
+                changed = true;
+            }
+        }
+        if (!changed) return false;
         hit.entry.edited = typeof now === 'number' && isFinite(now) ? Math.floor(now) : Date.now();
         return true;
     }

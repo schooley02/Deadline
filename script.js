@@ -1745,15 +1745,19 @@ document.addEventListener('DOMContentLoaded', () => {
         pendingJournalFilter = filter && filter.kind ? filter : null;
         openManagementWindow('journal');
     }
-    function editJournalNote(id, text) {
+    // `level` (1-5, optional) is the face the Edit window left on a note about a day: it is written onto the ENTRY only (the day's own
+    // record is the mood picker's business -- for today's note the picker already logged the check-in itself).
+    function editJournalNote(id, text, level) {
         const store = journal();
         const hit = Journal.find(store, id);
         if (!hit) return false;
         const prevText = hit.entry.text;
         const prevEdited = hit.entry.edited;
-        if (!Journal.edit(store, id, text, Date.now(), CONFIG.JOURNAL.MAX_CHARS)) return true; // unchanged (or empty): nothing to store
+        const prevMood = hit.entry.mood;
+        if (!Journal.edit(store, id, text, Date.now(), CONFIG.JOURNAL.MAX_CHARS, level)) return true; // unchanged (or empty): nothing to store
         if (!Persistence.saveJournal(store)) {
             hit.entry.text = prevText;
+            if (prevMood === undefined) delete hit.entry.mood; else hit.entry.mood = prevMood;
             if (prevEdited === undefined) delete hit.entry.edited; else hit.entry.edited = prevEdited;
             return false;
         }
@@ -1786,6 +1790,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 : { about: 'day', src: 'manual', title: 'A note about today', done: afterSave }),
             onEdit: editJournalNote,
             onDelete: deleteJournalNote,
+            // The Edit window of a note about TODAY carries the real mood picker, like the "How did today go?" card; `onPick` hands the
+            // tapped face back so the entry's own snapshot follows the check-in the picker just logged.
+            isToday: (dayKey) => { const t = State.getToday(); return !!(t && t.date && dayKey && t.date === dayKey); },
+            mountMood: (holder, onPick) => MoodView.mount(holder, Object.assign({}, moodDeps(), {
+                onAddNote: null,
+                onChange: (st) => { if (typeof onPick === 'function' && st && st.level) onPick(st.level); },
+            })),
         };
     }
     // The Level (player) panel's Journal section: the newest note's first words, plus the two buttons.

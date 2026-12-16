@@ -9,6 +9,10 @@
  *
  * Build B adds the Journal window (renderWindow), the day-end card (openDayEnd) and their pure markup.
  *
+ * Journal edit Build 1 (2026-12-15): Edit no longer opens the bare text box. `openEdit` gives a note back the mood surface of the
+ * window it was written in -- the real picker for a note about today, its own five faces for a closed day, the read-only snapshot
+ * line for a note about a task, habit, routine or the game.
+ *
  * DOM only. Modal / Mood / Journal / Dialog are bare globals (loaded first). All saving is script.js's: onSave(text) returns true when the note was
  * stored; false keeps the window open with an inline message (storage full, say).
  */
@@ -45,7 +49,7 @@ const JournalView = (() => {
 
     // ---- The note window ----------------------------------------------------------------------------------------------------
 
-    /** opts: { title, context?, mood?: [level, fBits, cBits] | null, maxChars?, initialText?, saveLabel? }. Pure markup. */
+    /** opts: { title, context?, mood?: [level, fBits, cBits] | null, maxChars?, initialText?, saveLabel?, saveWhenEmpty? }. Pure markup. */
     function noteWindowHtml(opts) {
         const o = opts || {};
         const face = moodFace(o.mood);
@@ -106,7 +110,10 @@ const JournalView = (() => {
             saveBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const text = ta ? ta.value : '';
-                if (!text.trim()) { close(); return; } // Save with nothing typed is Skip
+                // Save with nothing typed is Skip -- unless the host says this empty box still carries a change (the Edit window's
+                // mood-only edit: the face moved, the old text stays as it is).
+                const emptyCounts = typeof o.saveWhenEmpty === 'function' ? o.saveWhenEmpty() === true : o.saveWhenEmpty === true;
+                if (!text.trim() && !emptyCounts) { close(); return; }
                 let ok = false;
                 try { ok = typeof o.onSave === 'function' ? o.onSave(text) !== false : true; } catch (err) { ok = false; }
                 if (ok) { close(); return; }
@@ -122,6 +129,78 @@ const JournalView = (() => {
         if (typeof o.onOpen === 'function') { try { o.onOpen(overlay); } catch (e) { /* a broken extra never blocks the note */ } }
         if (ta && typeof ta.focus === 'function') setTimeout(() => { try { ta.focus(); } catch (e) { /* ignore */ } }, 0);
         return overlay;
+    }
+
+    /**
+     * The Edit window for one entry (Journal edit Build 1, 2026-12-15). It carries the SAME mood surface the check-in window it came
+     * from had, instead of the bare text box:
+     *   - a note about TODAY -> the real mood picker (`mountMood`), exactly like the "How did today go?" card: a face tap is an
+     *     ordinary check-in, and the face it leaves is also written onto this entry so the list row matches;
+     *   - a note about a CLOSED day (a late "yesterday" note included) -> its own five faces, pressed at the entry's own level; the
+     *     face is saved onto the ENTRY ONLY, because a closed day's record is never edited (JOURNAL_PLAN.md);
+     *   - a note about a task / habit / routine / the game -> the read-only "Mood today" line it was written with.
+     * opts: { entry, context?, maxChars?, isToday?: boolean, mountMood?(holder, onPick), onSave(text, level|null) -> boolean }.
+     * Emptying the box and tapping a face still saves (the face moves, the old text stays): Delete is how a note is removed.
+     */
+    function openEdit(opts) {
+        const o = opts || {};
+        const entry = o.entry || {};
+        const isDay = entry.about === 'day';
+        const live = isDay && o.isToday === true && typeof o.mountMood === 'function';
+        const ownFaces = isDay && !live;
+        let level = ownFaces && Array.isArray(entry.mood) ? entry.mood[0] : null;
+        // A mood-only edit: the box was emptied but the face moved, so Save still goes through. `Journal.edit` keeps the old text
+        // (emptying a note is not how a note is removed -- Delete is), and only the face is written.
+        const moodMoved = () => {
+            const lv = Number(level);
+            if (!(lv >= 1 && lv <= 5)) return false;
+            return !Array.isArray(entry.mood) || entry.mood[0] !== lv;
+        };
+        return openNote({
+            saveWhenEmpty: moodMoved,
+            title: 'Edit note',
+            context: o.context,
+            maxChars: o.maxChars,
+            initialText: entry.text,
+            saveLabel: 'Save changes',
+            mood: isDay ? null : entry.mood,
+            extraHtml: isDay ? `<div class="journal-dayend-faces" data-journal-faces>${ownFaces ? levelRowHtml(level, 'How that day felt') : ''}</div>` : '',
+            onSave: (text) => (typeof o.onSave === 'function' ? o.onSave(text, level) !== false : true),
+            onOpen: (overlay) => {
+                const holder = overlay.querySelector('[data-journal-faces]');
+                if (!holder) return;
+                if (live) { o.mountMood(holder, (lv) => { level = lv; }); return; }
+                wireLevelRow(holder, (lv) => { level = lv; });
+            },
+        });
+    }
+
+    // ---- The five-face row (the day-end card's own faces, and the Edit window's) ---------------------------------------------
+
+    /** The five faces as plain buttons. `selected` = a level 1-5 to show pressed, or null. Pure markup. */
+    function levelRowHtml(selected, label) {
+        const levels = (typeof Mood !== 'undefined' && Mood.LEVELS) ? Mood.LEVELS : [];
+        return `<div class="journal-level-row" role="group" aria-label="${esc(label || 'How it felt')}">${levels.map((l) => {
+            const on = Number(selected) === l.level;
+            return `<button type="button" class="journal-level-btn${on ? ' journal-level-btn--on' : ''}" data-journal-level="${l.level}" aria-pressed="${on ? 'true' : 'false'}" title="${esc(l.label)}"><span aria-hidden="true">${l.emoji}</span><span class="journal-level-label">${esc(l.label)}</span></button>`;
+        }).join('')}</div>`;
+    }
+
+    /** Wire a face row inside `holder`: one tap presses that face and calls onPick(level). Taps stopPropagation (Modal must not see them). */
+    function wireLevelRow(holder, onPick) {
+        if (!holder) return;
+        holder.addEventListener('click', (e) => {
+            const b = e.target.closest ? e.target.closest('[data-journal-level]') : null;
+            if (!b) return;
+            e.stopPropagation();
+            const level = Number(b.getAttribute('data-journal-level'));
+            holder.querySelectorAll('[data-journal-level]').forEach((x) => {
+                const on = x === b;
+                x.setAttribute('aria-pressed', on ? 'true' : 'false');
+                x.classList.toggle('journal-level-btn--on', on);
+            });
+            if (typeof onPick === 'function') onPick(level);
+        });
     }
 
     // ---- The "Notes" block on an item / routine window ----------------------------------------------------------------------
@@ -333,8 +412,9 @@ const JournalView = (() => {
 
     /**
      * Draw the Journal window into `container` and wire it (taps are delegated and ASSIGNED, so a re-open replaces the handler).
-     * deps: { getStore(), moodFor(dayKey), gameName?, filter?, maxChars?, onWrite(about, afterSave), onEdit(id, text) -> boolean,
-     *         onDelete(id) -> boolean, confirmDelete?(entry) -> Promise<boolean> }.
+     * deps: { getStore(), moodFor(dayKey), gameName?, filter?, maxChars?, onWrite(about, afterSave), onEdit(id, text, level|null) -> boolean,
+     *         onDelete(id) -> boolean, confirmDelete?(entry) -> Promise<boolean>, isToday?(dayKey) -> boolean,
+     *         mountMood?(holder, onPick) -> draws the host's real mood picker in the Edit window of a note about today }.
      * Returns { render, getState } or null.
      */
     function renderWindow(container, deps) {
@@ -367,11 +447,14 @@ const JournalView = (() => {
             if (t.hasAttribute('data-journal-edit')) {
                 const hit = Journal.find(deps.getStore(), t.getAttribute('data-journal-edit'));
                 if (!hit) return;
-                later(() => openNote({
-                    title: 'Edit note', initialText: hit.entry.text, saveLabel: 'Save changes', maxChars: deps.maxChars,
+                later(() => openEdit({
+                    entry: hit.entry,
+                    maxChars: deps.maxChars,
                     context: `${dayHeading(hit.dayKey)} · ${aboutLabel(hit.entry, deps.gameName, deps.words)}`,
-                    onSave: (text) => {
-                        const ok = typeof deps.onEdit === 'function' ? deps.onEdit(hit.entry.id, text) : false;
+                    isToday: typeof deps.isToday === 'function' ? deps.isToday(hit.dayKey) === true : false,
+                    mountMood: deps.mountMood,
+                    onSave: (text, level) => {
+                        const ok = typeof deps.onEdit === 'function' ? deps.onEdit(hit.entry.id, text, level) : false;
                         if (ok) render();
                         return ok;
                     },
@@ -448,7 +531,7 @@ const JournalView = (() => {
         const o = opts || {};
         const late = o.late === true;
         let level = null;
-        const mountHtml = `<div class="journal-dayend-faces" data-journal-faces>${late ? `<div class="journal-level-row" role="group" aria-label="How yesterday felt">${(typeof Mood !== 'undefined' && Mood.LEVELS ? Mood.LEVELS : []).map((l) => `<button type="button" class="journal-level-btn" data-journal-level="${l.level}" aria-pressed="false" title="${esc(l.label)}"><span aria-hidden="true">${l.emoji}</span><span class="journal-level-label">${esc(l.label)}</span></button>`).join('')}</div>` : ''}</div>`;
+        const mountHtml = `<div class="journal-dayend-faces" data-journal-faces>${late ? levelRowHtml(null, 'How yesterday felt') : ''}</div>`;
         return openNote({
             title: late ? 'How did yesterday go?' : 'How did today go?',
             context: 'One tap on a face, and a few words if you like. Optional: nothing is earned or lost either way.',
@@ -465,23 +548,13 @@ const JournalView = (() => {
                     if (typeof o.mountMood === 'function') o.mountMood(holder);
                     return;
                 }
-                holder.addEventListener('click', (e) => {
-                    const b = e.target.closest ? e.target.closest('[data-journal-level]') : null;
-                    if (!b) return;
-                    e.stopPropagation();
-                    level = Number(b.getAttribute('data-journal-level'));
-                    holder.querySelectorAll('[data-journal-level]').forEach((x) => {
-                        const on = x === b;
-                        x.setAttribute('aria-pressed', on ? 'true' : 'false');
-                        x.classList.toggle('journal-level-btn--on', on);
-                    });
-                });
+                wireLevelRow(holder, (lv) => { level = lv; });
             },
         });
     }
 
     return {
-        noteWindowHtml, openNote, itemNotesHtml, wireItemNotes, whenText, moodFace, snippet, esc,
+        noteWindowHtml, openNote, openEdit, levelRowHtml, wireLevelRow, itemNotesHtml, wireItemNotes, whenText, moodFace, snippet, esc,
         dayHeading, aboutLabel, entryHtml, dayHtml, windowHtml, runHtml, buildModel, renderWindow, openDayEnd, showChip, CHIP_MS, CHIP_ARM_MS, DAYS_PER_PAGE, RUNS_PER_PAGE,
     };
 })();
