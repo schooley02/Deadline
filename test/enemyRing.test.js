@@ -135,3 +135,69 @@ describe('CSS + wiring pins', () => {
         expect(script).toMatch(/Popups\.handleEnemyClick\(itemId, popupsDeps\(\)\);\n\s+showEnemyRing\(itemId\);/);
     });
 });
+
+describe('EnemyRing.markSelected: the held selection (2026-12-16)', () => {
+    test('marks only the selected enemy, moves with the selection, null strips every one', () => {
+        const a = mk(1), b = mk(2), c = mk(3);
+        const items = [a, b, c];
+        EnemyRing.markSelected(items, 2);
+        expect([a, b, c].map(i => i.element.classList.contains('enemy-selected'))).toEqual([false, true, false]);
+        EnemyRing.markSelected(items, 3);
+        expect([a, b, c].map(i => i.element.classList.contains('enemy-selected'))).toEqual([false, false, true]);
+        EnemyRing.markSelected(items, null);
+        items.forEach(i => expect(i.element.classList.contains('enemy-selected')).toBe(false));
+    });
+    test('idempotent, and an unknown id or an item without an element is tolerated', () => {
+        const a = mk(1);
+        EnemyRing.markSelected([a, { id: 2 }, null], 1);
+        EnemyRing.markSelected([a, { id: 2 }, null], 1);
+        expect(a.element.className).toBe('enemy-selected');
+        EnemyRing.markSelected([a], 999);
+        expect(a.element.className).toBe('');
+        expect(() => EnemyRing.markSelected(null, 1)).not.toThrow();
+        expect(EnemyRing.HELD).toBe('enemy-selected');
+    });
+    test('the card marking (show / clear) never touches the held selection, so it outlives the card', () => {
+        const a = mk(1), b = mk(2, { parentId: 1 });
+        const items = [a, b];
+        EnemyRing.markSelected(items, 1);
+        EnemyRing.show(items, 1);
+        EnemyRing.clear(items); // the card closed
+        expect(a.element.classList.contains('ring-selected')).toBe(false);
+        expect(a.element.classList.contains('enemy-selected')).toBe(true);
+    });
+});
+
+describe('Held selection CSS + wiring pins (2026-12-16)', () => {
+    const css = read('css/enemyStatus.css');
+    test('the held enemy gets the bright pulsing ring and a stronger glow in the --g-hover slot', () => {
+        expect(css).toMatch(/\.enemy\.enemy-selected \.enemy-ring/);
+        const motion = css.slice(css.indexOf('@media (prefers-reduced-motion: no-preference)'));
+        expect(motion).toMatch(/\.enemy\.enemy-selected \.enemy-ring \{\s*animation: ring-pulse/);
+        expect(css).toMatch(/\.enemy\.enemy-selected > \.enemy-sprite,\s*\.enemy\.enemy-selected:not\(\.has-anim-sprite\) \{\s*--g-hover:/);
+    });
+    test('hover is a thin dim STILL ring, listed before the state rules so they win, and outside the pulse list', () => {
+        const hoverAt = css.indexOf('.enemy:hover .enemy-ring {');
+        expect(hoverAt).toBeGreaterThan(-1);
+        const hoverRule = css.slice(hoverAt, css.indexOf('}', hoverAt));
+        expect(hoverRule).toMatch(/border-width: 1px/);
+        expect(hoverRule).toMatch(/opacity: 0\.65/);
+        expect(hoverRule).not.toMatch(/animation/);
+        ['.enemy.started-marker .enemy-ring', '.enemy.ring-kin .enemy-ring', '.enemy.ring-selected .enemy-ring']
+            .forEach(sel => expect(css.indexOf(sel)).toBeGreaterThan(hoverAt));
+        const motion = css.slice(css.indexOf('@media (prefers-reduced-motion: no-preference)'));
+        expect(motion).not.toMatch(/\.enemy:hover \.enemy-ring/);
+    });
+    test('the held enemy stands in front of the pile (84, under hover 85) and the strip dot gets a halo', () => {
+        const sprites = read('css/enemySprites.css');
+        expect(sprites).toMatch(/\.enemy\.enemy-selected \{\s*z-index: 84;/);
+        expect(sprites).toMatch(/\.enemy:hover \{[^}]*z-index: 85;/);
+        expect(read('css/glanceStrip.css')).toMatch(/body\.glance-strip \.enemy\.enemy-selected \{\s*outline: 2px solid #fff;/);
+    });
+    test('script.js mirrors the hero selection onto the enemy inside syncHeroSelectionRows', () => {
+        const script = read('script.js');
+        const fn = script.slice(script.indexOf('function syncHeroSelectionRows()'), script.indexOf('function clearHeroSelection()'));
+        expect(fn).toMatch(/hero-selected-list-item/);
+        expect(fn).toMatch(/EnemyRing\.markSelected\(State\.getActiveItems\(\), heroSelectedItemId\)/);
+    });
+});

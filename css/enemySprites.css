@@ -71,6 +71,11 @@ body:not(.glance-strip) .enemy {
        primary mobile audience never sees this at all. */
     animation-play-state: paused;
 }
+/* Held selection (2026-12-16): the selected enemy stands in front of the pile (hover, 85, still beats it). No grow:
+   the walk-bob animation would fight a transform, and hover only gets away with it by pausing the walk. */
+.enemy.enemy-selected {
+    z-index: 84;
+}
 
 /* Category-specific Enemy Colors removed - using transparent background */
 

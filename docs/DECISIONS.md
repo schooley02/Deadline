@@ -4,6 +4,13 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-12-16 (selected enemy keeps its ring + glow; hover quieter) -- Claude app session, Sonnet 5.5, code
+
+- **Decision (Jeremy):** clicking an enemy on the canvas OR a row in the task list leaves the white ground ring + glow on that enemy until the selection is released, and hover gets a quieter look so the two read differently. Why: the ring used to show only while the zombie's card was open, so closing the card lost track of which enemy you had picked.
+- **How:** the held selection (`heroSelectedItemId`, script.js) now also drives `EnemyRing.markSelected(items, id)` from `syncHeroSelectionRows`, which sets `enemy-selected` on that enemy (separate from `ring-selected`/`ring-kin`, which `EnemyRing.clear` still strips). CSS: `enemy-selected` = same bright pulsing ring + white glow as `ring-selected`, z-index 84 (hover 85); hover ring is thin, dim, still; portrait strip (no ring) gets a white outline halo. sw v471 -> v472.
+- **Checked:** 24 related Jest suites green (702 tests, in a cloud clone); headless Chromium on the real files confirmed the selected ring (2px white, pulse), the glow and z 84. Hover visual NOT confirmed headless (the test enemy was covered); phone check pending.
+- Alternatives rejected: a different ring colour for selected (the plan already uses white = selected); growing the selected enemy (fights the walk-bob transform).
+
 ## 2026-12-16 (economy: no item sell-back, purchase undo, real money = cosmetics only) -- Claude app session, Opus 5 / Fable 5.2, design only, no code
 
 - **No sell-back, no salvage, no item trading** (Jeremy: "yes"). Items leave the inventory only by being used, stolen by a raider, or reset at run end. Why: (1) village drops and level-perk gifts are sized as ITEMS (a full village pays 1,780 pts of them over 3+ months; the "no 200-pt token before max level" red line assumes they can't become points) -- any sell price turns them into points; (2) points can go negative on purpose (debt keeps indulging costly), and selling would be the exit; (3) RAIDER_PLAN rules 18-19 make what you hold at each moment decide a raider's penalty, so selling before indulging a Break Habit (points loss only with nothing held) and rebuying later would dodge the theft. Rejected: salvage to points at 25-50% (same three holes, smaller); trading 3 of one item for 1 of another (proposed and withdrawn: 3 Short Pushbacks at 5 pts each for one 200-pt Sick Day is a 13x exploit). The 1.5^held price curve and the run-end inventory reset already keep dead inventory small.

@@ -12,11 +12,17 @@
  *
  * Pure part: `kinOf(items, itemId, routineIdOf)` -- ids only, no DOM. DOM part: `show` / `clear` set and strip the
  * two classes on `item.element`; `watch()` clears the ring when no modal is open any more (the card was closed).
+ * Held selection (2026-12-16): tapping an agenda row or a canvas zombie also HOLDS its hero up (script.js
+ * `heroSelectedItemId`); `markSelected` mirrors that onto the enemy as `.enemy-selected` (bright ring + glow), and
+ * it stays after the card closes, until the selection is released (row tapped again, hero / scrim tapped, item done).
  * The ring itself (the `.enemy-ring` child) and its look live in js/spriteAnim.js + css/enemyStatus.css.
  */
 const EnemyRing = (() => {
     const SELECTED = 'ring-selected';
     const KIN = 'ring-kin';
+    // The HELD selection (2026-12-16): the enemy whose agenda row / canvas tap is currently selected (script.js
+    // `heroSelectedItemId`). Unlike SELECTED it does not follow the card: it stays until the selection is released.
+    const HELD = 'enemy-selected';
 
     // Ids of the open items related to `itemId`. `routineIdOf(item)` is optional (returns a routine id or null);
     // without it only the parent / sub-task family is found. Never includes the item itself.
@@ -57,6 +63,15 @@ const EnemyRing = (() => {
         return kin;
     }
 
+    // Puts HELD on the enemy of `selectedId` and strips it from every other one (null / unknown id strips all).
+    // Idempotent and cheap: script.js runs it with the row-outline sync, so a rebuilt element gets it back.
+    function markSelected(items, selectedId) {
+        (Array.isArray(items) ? items : []).forEach(i => {
+            if (!i || !i.element || !i.element.classList) return;
+            i.element.classList.toggle(HELD, selectedId !== null && selectedId !== undefined && i.id === selectedId);
+        });
+    }
+
     // Clears the marking once no modal overlay is on screen (the card closed). `getItems` is a getter so the live
     // list is read at clear time. Idempotent: a second call returns the same observer. No-op outside a browser.
     let observer = null;
@@ -69,7 +84,7 @@ const EnemyRing = (() => {
         return observer;
     }
 
-    return { SELECTED, KIN, kinOf, show, clear, watch };
+    return { SELECTED, KIN, HELD, kinOf, show, clear, markSelected, watch };
 })();
 
 if (typeof module !== 'undefined' && module.exports) {

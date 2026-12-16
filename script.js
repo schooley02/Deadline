@@ -2087,6 +2087,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const el = i.listItemElement;
             if (el && el.classList) el.classList.toggle('hero-selected-list-item', heroSelectedItemId !== null && i.id === heroSelectedItemId);
         });
+        // The same selection outlines the enemy on the canvas (ground ring + glow), 2026-12-16.
+        if (typeof EnemyRing !== 'undefined') EnemyRing.markSelected(State.getActiveItems(), heroSelectedItemId);
     }
     function clearHeroSelection() {
         if (heroSelectedItemId === null) return;

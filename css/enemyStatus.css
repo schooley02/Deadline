@@ -162,6 +162,12 @@
 .enemy:hover:not(.has-anim-sprite) {
     --g-hover: drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px rgba(255, 255, 255, 0.9));
 }
+/* Held selection (2026-12-16): the enemy of the selected agenda row / canvas tap keeps a steadier, stronger glow
+   (same --g-hover slot, so no new filter fragment). Hover is the quieter of the two. */
+.enemy.enemy-selected > .enemy-sprite,
+.enemy.enemy-selected:not(.has-anim-sprite) {
+    --g-hover: drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px #fff);
+}
 
 /* Time-slider / day-pager preview ("projected, not real"): the .enemy is
    already dimmed by css/timeSlider.css; the sprite also desaturates. Listed
@@ -298,7 +304,9 @@ li.ko-ghost-list-item .item-sprite {
 
 /* ---- Ground ring: selected / started / family (Build A, 2026-11-06) ----
    ONE ring under the feet at three intensities (docs/ENEMY_HIGHLIGHT_PLAN.md):
-     selected  bright white, pulsing   -- the zombie whose card is open (.ring-selected) or the hovered one
+     selected  bright white, pulsing   -- the zombie whose card is open (.ring-selected) or whose agenda row / canvas
+                                          tap holds the selection (.enemy-selected, stays after the card closes)
+     hover     thin dim white, still   -- the hovered zombie (desktop), 2026-12-16: quieter than selected
      started   pale amber, breathing   -- inside its Start -> Due window (.started-marker + .started-breathe /
                                           .started-quiet / .started-working, js/startedMarker.js)
      family    dim white, still        -- relatives of the tapped zombie (.ring-kin, js/enemyRing.js)
@@ -323,12 +331,20 @@ li.ko-ghost-list-item .item-sprite {
 body:not(.glance-strip) .enemy .enemy-ring { display: block; }
 .enemy.zombie-subtask .enemy-ring { height: 11px; bottom: -3px; }
 
+/* Hover is listed BEFORE the state rules (equal specificity: a started / family / selected ring wins over it). */
+.enemy:hover .enemy-ring {
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.75);
+    opacity: 0.65;
+}
+
 .enemy.started-marker .enemy-ring { border-color: #ffe2a8; opacity: 0.8; }
 .enemy.started-quiet .enemy-ring { opacity: 0.45; }
 .enemy.started-working .enemy-ring { opacity: 1; border-color: #fff0cc; }
 .enemy.ring-kin .enemy-ring { border-color: #fff; opacity: 0.5; animation: none; }
 .enemy.ring-selected .enemy-ring,
-.enemy:hover .enemy-ring {
+.enemy.enemy-selected .enemy-ring {
+    border-width: 2px;
     border-color: #fff;
     opacity: 1;
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
@@ -344,7 +360,7 @@ body:not(.glance-strip) .enemy .enemy-ring { display: block; }
         animation: ring-breathe 2s steps(6) infinite alternate;
     }
     body:not(.fx-reduced):not(.fx-off) .enemy.ring-selected .enemy-ring,
-    body:not(.fx-reduced):not(.fx-off) .enemy:hover .enemy-ring {
+    body:not(.fx-reduced):not(.fx-off) .enemy.enemy-selected .enemy-ring {
         animation: ring-pulse 1s steps(4) infinite alternate;
     }
     body:not(.fx-reduced):not(.fx-off) .enemy.ring-kin .enemy-ring { animation: none; }
