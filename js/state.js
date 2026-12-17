@@ -1269,6 +1269,26 @@ const State = (() => {
         return true;
     }
 
+    /** Edit a finished goal's roster card: name + reward text only (2026-12-17). Returns true when it changed. */
+    function editFinishedGoal(recordId, fields) {
+        if (!goalsReady()) return false;
+        const next = Goals.editRecord(goals, recordId, fields);
+        if (next === goals) return false;
+        goals = next;
+        saveGame();
+        return true;
+    }
+
+    /** Delete a finished goal's roster card. Returns true when it changed. */
+    function deleteFinishedGoal(recordId) {
+        if (!goalsReady()) return false;
+        const next = Goals.removeRecord(goals, recordId);
+        if (next === goals) return false;
+        goals = next;
+        saveGame();
+        return true;
+    }
+
     /** The player keeps a suggested goal as it is (it stops being an Example). Returns true when it changed. */
     function keepGoal(goalId) {
         if (!goalsReady()) return false;
@@ -1526,7 +1546,7 @@ const State = (() => {
         getSkyPick, setSkyPick,
         getGoals, setGoals, goalSlotCount, syncGoalSlots, ensureGoalsSeeded, settleGoals, applyGoalCompletion, closeGoalPeriods,
         getGoalViews, getGoalSlotInfo, getPendingGoalCredit, updateGoalTarget, retireGoal, deleteGoal, takeGoalEvents,
-        addGoal, editGoal, getGoalLinkOptions, getGoalLinkedItemIds, claimGoalReward, keepGoal,
+        addGoal, editGoal, getGoalLinkOptions, getGoalLinkedItemIds, claimGoalReward, editFinishedGoal, deleteFinishedGoal, keepGoal,
         getCurrentRunStats, setCurrentRunStats,
         getRunHistory, setRunHistory,
         getLifetimeStats, setLifetimeStats,

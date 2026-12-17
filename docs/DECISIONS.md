@@ -4,6 +4,12 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-12-17 (goal badges on habits + editable finished goals) -- Claude app session, Sonnet 5.5, code; Jeremy ("need to list completed goals somewhere with option to edit / how can I show which habits are related to which goals in the list view and enemy pop up windows?")
+
+- **Finished goals:** the Goals window ALREADY listed them (the "Finished: N" button, with Claim); what was missing was edit. Each row now has an **Edit** button -> `js/ui/finishedGoalForm.js`: name + the reward text only, plus Delete (`Dialog.confirm`). What happened (kind, targets, dates, streak) stays locked; clearing the reward clears Claimed. `Goals.editRecord / removeRecord` (pure), `State.editFinishedGoal / deleteFinishedGoal`, wired by `onEditRecord` in script.js. Stats keeps its read-only top-10 summary.
+- **Habit goal badges:** a goal stores which habits / routines it counts (linked target `habitDefIds` / `routineIds`), the item does not, so the lookup is reversed: `GoalsPane.goalsForItem(item, activeGoals, routineId)` (a Build Habit by its definition; any habit or routine task by its owning routine, found by script.js `goalRoutineIdOf`). The agenda-row badge shows the first goal's name plus "+N"; the details popup (now for habits too) lists every goal, headed "Goals" when more than one. One-off tasks still use `item.goalId`. Badge signature gained the routine lookup.
+- sw v479, `index.html` kept CRLF (a text-mode python write had flattened it; `how-it-works-info-buttons` test caught it). Tests: `finishedGoalForm.test.js` (new), `goalBadges.test.js` (+5). Not phone-checked.
+
 ## 2026-12-17 (Police station line 75% -> 50%) -- Claude app session, Sonnet 5.5; Jeremy ("should the police station let the users earn a star at lower than 75% base health ... we want the user to push themselves a little, in which case they should see more of the damaged base art")
 
 - **Changed (balance, `js/config.js` only):** `VILLAGE_DEFENSE_HELD_FRAC` 0.75 -> **0.5**. A night counts for the Police station when the church ends the day at 50% health or better AND the day was defended (Momentum, unchanged). Mirrors updated: `villageProgress.js` `DEFAULT_DEFENSE_FRAC`, the Police station card text (also now says "after a day you defended" and that a little damage is fine), `test/villageProgress.test.js`, WORLD_FEEDBACK_PLAN.

@@ -766,6 +766,31 @@ const Goals = (() => {
         return changed ? Object.assign({}, goals, { done }) : goals;
     }
 
+    /**
+     * The player edits a FINISHED goal's roster card (2026-12-17): its name and its own reward text. What happened (kind, targets, dates,
+     * streaks, claimed) never changes here. Returns the same goals object when nothing changes or the name would be empty.
+     */
+    function editRecord(goals, recordId, fields) {
+        if (!goals || !Array.isArray(goals.done) || !fields || typeof fields !== 'object') return goals;
+        const name = str(fields.name, NAME_MAX);
+        if (!name) return goals;
+        const reward = str(fields.reward, REWARD_MAX);
+        let changed = false;
+        const done = goals.done.map((r) => {
+            if (!sameId(r.id, recordId) || (r.name === name && (r.reward || '') === reward)) return r;
+            changed = true;
+            return Object.assign({}, r, { name, reward, claimed: reward ? r.claimed === true : false });
+        });
+        return changed ? Object.assign({}, goals, { done }) : goals;
+    }
+
+    /** Removes a finished goal's roster card. Returns the same goals object when there is no such record. */
+    function removeRecord(goals, recordId) {
+        if (!goals || !Array.isArray(goals.done)) return goals;
+        const done = goals.done.filter(r => !sameId(r.id, recordId));
+        return done.length === goals.done.length ? goals : Object.assign({}, goals, { done });
+    }
+
     /** The player keeps a suggested goal as it is: it stops being an "Example". Same object when it was not suggested. */
     function keepGoal(goals, id) {
         if (!goals || !Array.isArray(goals.active)) return goals;
@@ -987,7 +1012,7 @@ const Goals = (() => {
         targetDetail, viewFor, updateTarget, nextUnlockLevel,
         editGoal, setLinkedTotal, isLinkableTask,
         dailyGoalCount, payRecurringCredit, payOneTimeCredit,
-        periodBonus, itemStatus, itemPayable, cooldownOver, claimReward, keepGoal, sameDefinitions,
+        periodBonus, itemStatus, itemPayable, cooldownOver, claimReward, editRecord, removeRecord, keepGoal, sameDefinitions,
     };
 })();
 

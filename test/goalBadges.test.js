@@ -24,8 +24,8 @@ function row(id) {
 
 describe('badgeFor', () => {
     test('is the goal when the task is linked to an active goal, else null', () => {
-        expect(GoalsPane.badgeFor({ goalId: 4 }, goals)).toEqual({ goalId: 4, name: 'Launch the site' });
-        expect(GoalsPane.badgeFor({ goalId: '4' }, goals)).toEqual({ goalId: 4, name: 'Launch the site' });
+        expect(GoalsPane.badgeFor({ goalId: 4 }, goals)).toMatchObject({ goalId: 4, name: 'Launch the site', extra: 0 });
+        expect(GoalsPane.badgeFor({ goalId: '4' }, goals)).toMatchObject({ goalId: 4, name: 'Launch the site' });
         expect(GoalsPane.badgeFor({ goalId: 9 }, goals)).toBeNull();
         expect(GoalsPane.badgeFor({ goalId: null }, goals)).toBeNull();
         expect(GoalsPane.badgeFor({}, goals)).toBeNull();
@@ -109,5 +109,35 @@ describe('seams (source level)', () => {
         const src = read('script.js');
         expect(src).toMatch(/goalBadgeHtml: /);
         expect(src).toMatch(/onOpenGoal: \(goalId\) => GoalCard\.open\(goalId, goalCardDeps\(\)\)/);
+    });
+});
+
+describe('goalsForItem: habits and routines (2026-12-17)', () => {
+    const active = [
+        { id: 1, name: 'Get fit', targets: [{ type: 'linked', habitDefIds: [5], routineIds: [] }] },
+        { id: 2, name: 'Morning', targets: [{ type: 'number' }, { type: 'linked', habitDefIds: [], routineIds: [9] }] },
+        { id: 3, name: 'Read', targets: [{ type: 'linked', habitDefIds: [6], routineIds: [9] }] },
+    ];
+    test('a Build Habit shows the goals whose linked target holds its definition', () => {
+        expect(GoalsPane.goalsForItem({ type: 'habit', definitionId: 5 }, active, null).map(g => g.goalId)).toEqual([1]);
+    });
+    test('an item inside a linked routine shows that routine\'s goals; habit and routine can both match', () => {
+        expect(GoalsPane.goalsForItem({ type: 'habit', definitionId: 6 }, active, 9).map(g => g.goalId)).toEqual([2, 3]);
+        expect(GoalsPane.goalsForItem({ type: 'task', definitionId: 4 }, active, 9).map(g => g.goalId)).toEqual([2, 3]);
+    });
+    test('a task is not matched by a habit id, and a one-off with no link has no badge', () => {
+        expect(GoalsPane.goalsForItem({ type: 'task', definitionId: 5 }, active, null)).toEqual([]);
+        expect(GoalsPane.badgeFor({ type: 'habit', definitionId: 77 }, active, null)).toBeNull();
+    });
+    test('the row badge shows the first goal plus +N; the popup lists every goal', () => {
+        const b = GoalsPane.badgeFor({ type: 'habit', definitionId: 6 }, active, 9);
+        expect(b).toMatchObject({ goalId: 2, name: 'Morning', extra: 1 });
+        expect(GoalsPane.badgeHtml(b)).toContain('Morning +1');
+        const all = GoalsPane.badgesHtml(b);
+        expect((all.match(/class="goal-badge"/g) || []).length).toBe(2);
+    });
+    test('the signature moves when a routine link appears', () => {
+        const item = [{ id: 1, type: 'habit', definitionId: 6 }];
+        expect(GoalsPane.badgeSignature(item, active, () => 9)).not.toBe(GoalsPane.badgeSignature(item, active, () => null));
     });
 });

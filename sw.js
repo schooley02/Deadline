@@ -15,7 +15,7 @@
  * edited CSS/JS) so returning users pick up the update instead of serving a
  * stale cached shell forever — the whole point of a version string here.
  */
-const CACHE_NAME = 'deadline-shell-v478';
+const CACHE_NAME = 'deadline-shell-v479';
 
 const APP_SHELL = [
     './',
@@ -162,6 +162,7 @@ const APP_SHELL = [
     'js/ui/goalsPane.js',
     'js/ui/goalCard.js',
     'js/ui/goalForm.js',
+    'js/ui/finishedGoalForm.js',
     'js/ui/moodView.js',
     'js/ui/levelPanel.js',
     'js/ui/basePanel.js',

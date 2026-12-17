@@ -11,6 +11,12 @@ Newest entry at TOP. Every session appends one entry before ending (use `/end-se
 **Watch out:** gotchas discovered this session
 ```
 
+## 2026-12-17 (later still) -- Early-completion Cancel, Police station 50%, goal badges on habits, editable finished goals (Sonnet 5.5, Claude app, code)
+**Did:** (1) early-completion offer is now a three-button `Dialog.choose` (Today's priority / Regular task / Cancel); (2) `VILLAGE_DEFENSE_HELD_FRAC` 0.75 -> 0.5 (DECISIONS "Police station line"; star thresholds NOT retuned yet, watch); (3) goal badges on habit rows + popups via `GoalsPane.goalsForItem`; (4) Edit / Delete on finished goals (`js/ui/finishedGoalForm.js`). sw v479.
+**State:** full Jest green -- 272 suites / 5,923 tests. NOT checked in the real game or on a phone.
+**Next:** Jeremy phone-checks v479 (clear the service worker): the three-button early-finish dialog, the Police station card text, a habit linked to a goal showing its badge on the row and in the popup, and Goals > Finished > Edit. Then retune Police station stars from real play; queued tools (`tools/sprite-lint` etc.).
+**Watch out:** `index.html` is CRLF and python text-mode writes flatten it: write it in binary or re-convert (a test checks).
+
 ## 2026-12-18 -- Early-completion priority notice BUILT (Sonnet 5.5, Claude app, code)
 **Did:** built the notice per PRIORITY_SLOTS_PLAN Q1-Q6: `Items.completeItem` seam (`earlyPriorityInfo`, `applyEarlyPriorityChoice`, `opts.skipEarlyNotice` / `earlyResolved`), `script.js itemsDeps` `onEarlyPriority` (`Dialog.confirm`) + `onEarlyPriorityDone`, `PrioritySlots.countDone` skips `priorityPulledForward`, undo clears it. `test/earlyPriority.test.js` (11). sw v476. Decisions in DECISIONS 2026-12-18.
 **State:** full Jest green -- 271 suites / 5,906 tests. NOT checked in the real game or on a phone.

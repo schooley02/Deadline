@@ -1409,7 +1409,7 @@ document.addEventListener('DOMContentLoaded', () => {
             completedItems: () => State.getCompletedItems(), // the sub-task list's finished rows (2026-11-11)
             definedHabits: () => State.getDefinedHabits(), // habit popup 'Points:' line (PointsInfo)
             // Goals Build B2: the details popup's goal badge (a task linked to a goal) and its tap.
-            goalBadgeHtml: (item) => { const b = GoalsPane.badgeFor(item, (State.getGoals() || {}).active); return b ? GoalsPane.badgeHtml(b) : ''; },
+            goalBadgeHtml: (item) => GoalsPane.badgesHtml(GoalsPane.badgeFor(item, (State.getGoals() || {}).active, goalRoutineIdOf(item))),
             onOpenGoal: (goalId) => GoalCard.open(goalId, goalCardDeps()),
             completeItem: (itemId, opts) => Items.completeItem(itemId, itemsDeps(), opts),
             indulgeHabit: (itemId, opts) => Items.indulgeHabit(itemId, itemsDeps(), opts),
@@ -3735,9 +3735,29 @@ document.addEventListener('DOMContentLoaded', () => {
             onOpenGoal: (goalId) => { GoalCard.open(goalId, goalCardDeps()); },
             onNewGoal: () => openGoalForm(null),
             onClaim: (recordId, claimed) => State.claimGoalReward(recordId, claimed),
+            // A finished goal's card: edit its name / reward text, or delete it (js/ui/finishedGoalForm.js).
+            onEditRecord: (recordId) => {
+                const record = (((State.getGoals() || {}).done) || []).find(r => String(r.id) === String(recordId));
+                if (!record) return;
+                FinishedGoalForm.open({
+                    record,
+                    save: (fields) => State.editFinishedGoal(recordId, fields),
+                    remove: () => State.deleteFinishedGoal(recordId),
+                    onDone: () => { GoalsPane.refresh(); },
+                });
+            },
         });
         goalsPaneReady = true;
         return true;
+    }
+
+    // The routine that owns an item (habit instance or routine task), for the goal badges: a goal may count a whole routine. Null for a one-off.
+    function goalRoutineIdOf(item) {
+        try {
+            if (!item || (item.type !== 'habit' && item.definitionId == null)) return null;
+            const r = Items.findRoutineForItem(item, { definedHabits: () => State.getDefinedHabits(), definedRoutines: () => State.getDefinedRoutines() });
+            return r ? r.id : null;
+        } catch (e) { return null; }
     }
 
     function renderGoals() {
@@ -3765,15 +3785,15 @@ document.addEventListener('DOMContentLoaded', () => {
             // Badges on the agenda rows: only touched when a link, a goal name or the set of rows changed.
             const active = (State.getGoals() || {}).active || [];
             const items = State.getActiveItems();
-            const sig = GoalsPane.badgeSignature(items, active);
+            const sig = GoalsPane.badgeSignature(items, active, goalRoutineIdOf);
             const openGoalFromBadge = (goalId) => GoalCard.open(goalId, goalCardDeps());
             if (sig !== goalBadgeSig) {
                 goalBadgeSig = sig;
-                GoalsPane.applyBadges(items, active, openGoalFromBadge);
+                GoalsPane.applyBadges(items, active, openGoalFromBadge, goalRoutineIdOf);
             } else {
                 // Same links, but an Edit Task can rebuild a row: re-apply to the linked rows only (idempotent, a handful of items).
-                const linked = items.filter(i => i.goalId != null);
-                if (linked.length) GoalsPane.applyBadges(linked, active, openGoalFromBadge);
+                const linked = items.filter(i => GoalsPane.badgeFor(i, active, goalRoutineIdOf(i)));
+                if (linked.length) GoalsPane.applyBadges(linked, active, openGoalFromBadge, goalRoutineIdOf);
             }
         } catch (err) {
             console.error('Goals pane refresh failed', err);

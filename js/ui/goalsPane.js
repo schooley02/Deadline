@@ -275,25 +275,52 @@ const GoalsPane = (() => {
     // A one-off task that counts toward a goal (item.goalId) wears the goal's name on its agenda row and in its details popup; a tap opens
     // the goal card. badgeFor / badgeSignature / badgeHtml are pure; applyBadges is the only DOM (script.js calls it when the signature moves).
 
-    function badgeFor(item, activeGoals) {
-        if (!item || item.goalId == null) return null;
-        const goal = (activeGoals || []).find(g => String(g.id) === String(item.goalId));
-        return goal ? { goalId: goal.id, name: goal.name } : null;
+    // Which active goals does this item count toward? 2026-12-17: not only a linked one-off task (item.goalId) but also a Build Habit
+    // (a linked target's habitDefIds holds its definition) and anything inside a linked routine (target.routineIds; `routineId` is the
+    // routine that owns the item, looked up by the caller because the item itself does not carry it). Goal order = slot order.
+    function goalsForItem(item, activeGoals, routineId) {
+        if (!item) return [];
+        const out = [];
+        const eq = (a, b) => a != null && b != null && String(a) === String(b);
+        (activeGoals || []).forEach((g) => {
+            const direct = item.goalId != null && eq(g.id, item.goalId);
+            const linked = (g.targets || []).some(t => t && t.type === 'linked'
+                && ((item.type === 'habit' && item.definitionId != null && (t.habitDefIds || []).some(id => eq(id, item.definitionId)))
+                    || (routineId != null && (t.routineIds || []).some(id => eq(id, routineId)))));
+            if (direct || linked) out.push({ goalId: g.id, name: g.name });
+        });
+        return out;
     }
 
-    function badgeSignature(items, activeGoals) {
+    /** The row badge: the first goal's name, "+N" when more goals count this item. `all` lists every goal (the popup shows them all). */
+    function badgeFor(item, activeGoals, routineId) {
+        const all = goalsForItem(item, activeGoals, routineId);
+        if (all.length === 0) return null;
+        return { goalId: all[0].goalId, name: all[0].name, extra: all.length - 1, all };
+    }
+
+    function badgeText(badge) {
+        return badge.name + (badge.extra > 0 ? ' +' + badge.extra : '');
+    }
+
+    function badgeSignature(items, activeGoals, routineIdOf) {
         return (items || []).map((item) => {
-            const b = badgeFor(item, activeGoals);
-            return `${item.id}${item.listItemElement ? '+' : '-'}${b ? ':' + b.goalId + ':' + b.name : ''}`;
+            const b = badgeFor(item, activeGoals, typeof routineIdOf === 'function' ? routineIdOf(item) : null);
+            return `${item.id}${item.listItemElement ? '+' : '-'}${b ? ':' + b.all.map(x => x.goalId + ':' + x.name).join(',') : ''}`;
         }).join('|');
     }
 
     function badgeHtml(badge) {
-        return `<button type="button" class="goal-badge" data-goal-id="${esc(badge.goalId)}" aria-label="${esc('Goal: ' + badge.name + '. Open goal')}">`
-            + `<span class="goal-badge-text">${esc(badge.name)}</span></button>`;
+        return `<button type="button" class="goal-badge" data-goal-id="${esc(badge.goalId)}" aria-label="${esc('Goal: ' + badge.name + (badge.extra > 0 ? ' and ' + badge.extra + ' more' : '') + '. Open goal')}">`
+            + `<span class="goal-badge-text">${esc(badgeText(badge))}</span></button>`;
     }
 
-    function applyBadges(items, activeGoals, onOpenGoal) {
+    /** Every goal as its own badge (the details popup, where there is room). */
+    function badgesHtml(badge) {
+        return badge ? badge.all.map(g => badgeHtml({ goalId: g.goalId, name: g.name, extra: 0 })).join('') : '';
+    }
+
+    function applyBadges(items, activeGoals, onOpenGoal, routineIdOf) {
         (items || []).forEach((item) => {
             const li = item && item.listItemElement;
             if (!li || typeof li.querySelector !== 'function') return;
@@ -301,12 +328,12 @@ const GoalsPane = (() => {
             const parent = details && details.parentNode;
             if (!parent) return;
             const existing = Array.from(parent.children).find(c => c.classList && c.classList.contains('goal-badge')) || null;
-            const badge = badgeFor(item, activeGoals);
+            const badge = badgeFor(item, activeGoals, typeof routineIdOf === 'function' ? routineIdOf(item) : null);
             if (!badge) { if (existing) existing.remove(); return; }
             if (existing) {
                 existing.dataset.goalId = String(badge.goalId);
                 const text = existing.querySelector('.goal-badge-text');
-                if (text && text.textContent !== badge.name) text.textContent = badge.name;
+                if (text && text.textContent !== badgeText(badge)) text.textContent = badgeText(badge);
                 return;
             }
             const holder = document.createElement('div');
@@ -358,6 +385,7 @@ const GoalsPane = (() => {
             + `${r.kind === 'recurring' ? ` · ${r.periodsMet} met, best streak ${r.bestStreak}` : ''}</span>`
             + (r.reward ? `<span class="goal-roster-reward${r.claimed ? ' goal-roster-reward--claimed' : ''}">${esc(r.reward)}`
                 + `<button type="button" class="secondary-button goal-claim-btn" data-action="claim" data-record="${esc(r.id)}" data-claimed="${r.claimed ? '1' : '0'}" aria-pressed="${r.claimed ? 'true' : 'false'}">${r.claimed ? 'Claimed \u2713' : 'Claim'}</button></span>` : '')
+            + `<button type="button" class="secondary-button goal-edit-record-btn" data-action="edit-record" data-record="${esc(r.id)}" aria-label="${esc('Edit ' + r.name)}">Edit</button>`
             + `</li>`).join('')}</ul>`;
     }
 
@@ -399,7 +427,7 @@ const GoalsPane = (() => {
     function updateBody() {
         const finishedCount = deps.getRoster().length;
         const ts = themeStrings();
-        const claimSig = showRoster ? deps.getRoster().map(r => (r.claimed ? 1 : 0) + (r.reward ? 'r' : '')).join('') : '';
+        const claimSig = showRoster ? deps.getRoster().map(r => (r.claimed ? 1 : 0) + (r.reward ? 'r' : '') + ':' + r.name + ':' + (r.reward || '')).join('|') : '';
         const star0 = typeof deps.getStars === 'function' ? starModel(deps.getStars(), deps.perPerson) : null;
         const starSig = star0 ? [star0.tier, star0.people, star0.nextLine, star0.tonightLine].join('/') : '-';
         const sig = [showRoster ? 'r' : 'g', starSig, finishedCount, claimSig, lastInfo.slots, lastInfo.used, lastInfo.next ? lastInfo.next.level : '-',
@@ -495,6 +523,12 @@ const GoalsPane = (() => {
                 refresh();
                 return;
             }
+            const edit = e.target.closest ? e.target.closest('[data-action="edit-record"]') : null;
+            if (edit) {
+                e.stopPropagation(); // the tap that opens a window must not count as an outside click
+                if (typeof d.onEditRecord === 'function') d.onEditRecord(edit.dataset.record);
+                return;
+            }
             const fresh = e.target.closest ? e.target.closest('.goal-slot--open') : null;
             if (fresh) {
                 e.stopPropagation(); // same reason as below: the tap that opens a window must not count as an outside click
@@ -512,7 +546,7 @@ const GoalsPane = (() => {
     return {
         shortDate, fmtNum, percent, periodWord, buttonModel, buttonSignature, buttonLabel, streakPips, progressText, cellLine, cellChip,
         cellModels, cellSignature, headerText, starModel, starHtml, payLine, kindLine, periodEndsText, paceText, rosterRows, artHtml, cellHtml, rosterHtml, pipsHtml,
-        badgeFor, badgeSignature, badgeHtml, applyBadges,
+        goalsForItem, badgeFor, badgeText, badgeSignature, badgeHtml, badgesHtml, applyBadges,
         FLAG_ICON, PACE_WORD,
         init, refresh, open, close, toggle,
         isOpen: () => isOpen,
