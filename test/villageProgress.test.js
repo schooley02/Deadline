@@ -53,7 +53,7 @@ describe('thresholds', () => {
             ['bestdays', 'defense', 'goals', 'habits', 'heroes', 'lurkers', 'nights', 'punctuality', 'slain']);
     });
     test('config defaults the module mirrors', () => {
-        expect(CONFIG.VILLAGE_DEFENSE_HELD_FRAC).toBe(0.75);
+        expect(CONFIG.VILLAGE_DEFENSE_HELD_FRAC).toBe(0.5);
         expect(CONFIG.PRIORITY_SLOTS_PER_DAY).toBe(3); // the planned-day rule (Water tower) needs every one of these set ahead
     });
 });
@@ -216,17 +216,17 @@ describe('counters', () => {
     });
 
     describe('defense (Police station): nights the church held', () => {
-        test('counts days that END at >= 75% of max health', () => {
-            const held = day(dated(1), { base: { endHp: 75, minHp: 40 } });
-            const justShort = day(dated(2), { base: { endHp: 74, minHp: 74 } });
+        test('counts days that END at >= 50% of max health (was 75% until 2026-12-17)', () => {
+            const held = day(dated(1), { base: { endHp: 50, minHp: 30 } });
+            const justShort = day(dated(2), { base: { endHp: 49, minHp: 49 } });
             const full = day(dated(3), { base: { endHp: 100, minHp: 100 } });
             const unknown = day(dated(4), { base: { endHp: null, minHp: null } });
             expect(VillageProgress.counters(ctx({ days: [held, justShort, full, unknown] })).defense).toBe(2);
         });
         test('the fraction is a parameter', () => {
             const d = day(dated(1), { base: { endHp: 60, minHp: 60 } });
-            expect(VillageProgress.counters(ctx({ days: [d], defenseFrac: 0.5 })).defense).toBe(1);
-            expect(VillageProgress.counters(ctx({ days: [d] })).defense).toBe(0);
+            expect(VillageProgress.counters(ctx({ days: [d], defenseFrac: 0.75 })).defense).toBe(0);
+            expect(VillageProgress.counters(ctx({ days: [d] })).defense).toBe(1);
         });
     });
 

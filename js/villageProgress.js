@@ -13,7 +13,7 @@
  *   punctuality  Clock tower   items completed on time (done minus late; closed days + the open day)
  *   habits       Hospital      habit check-ins this run
  *   lurkers      Gym           days with no slips (at least one bad habit resolved, none slipped)
- *   defense      Police station nights the church ended at >= 75% health AND the day was defended (Momentum, 2026-11-11)
+ *   defense      Police station nights the church ended at >= 50% health (was 75% until 2026-12-17) AND the day was defended (Momentum, 2026-11-11)
  *   heroes       High school   hero stars banked: each closed day adds every routine's star rating at day close (0-5 each)
  *   bestdays     Water tower   planned days (Jeremy, 2026-11-25; the OPEN day counts live since 2026-12-17): every priority slot of the day was SET AHEAD (DailyRecord v18 `pri.p`) and at
  *                              least two priorities were finished (`pri.d`). A perfect plan (all slots finished) is a card line, never a star
@@ -51,7 +51,7 @@ const VillageProgress = (() => {
         bestdays: [2, 5, 15, 30],
         goals: [10, 60, 180, 400],
     };
-    const DEFAULT_DEFENSE_FRAC = 0.75;
+    const DEFAULT_DEFENSE_FRAC = 0.5;
     const DEFAULT_PRIORITY_SLOTS = 3; // mirrors CONFIG.PRIORITY_SLOTS_PER_DAY (the Command Post's daily cap)
     const DEFAULT_PLANNED_MIN_DONE = 2; // priorities that must be finished for a planned day to count (the Water tower)
     const MAX_TIER = 5;

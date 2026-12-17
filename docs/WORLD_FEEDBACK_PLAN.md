@@ -203,7 +203,7 @@ building opens a card that shows how far it is to the next tier.
 | `punctuality` | Clock tower | completed on time | daily records: done - late | 25 / 120 / 350 / 750 |
 | `habits` | Hospital | GOOD habit check-ins (2026-10-31: positive habits only; resisting bad habits is the Boxing gym's) | `currentRunStats.goodHabitsCompleted` (falls back to `habitsCompleted` on older runs) | 20 / 80 / 250 / 500 |
 | `lurkers` | Boxing gym | days with no slips (>= 1 bad habit due, 0 slipped) | daily records `lurk` | 3 / 14 / 40 / 80 |
-| `defense` | Jailhouse | nights the church held (day ended >= 75% health) | daily records `base.endHp` | 3 / 14 / 40 / 80 |
+| `defense` | Jailhouse | nights the church held (day ended >= 50% health (75% until 2026-12-17)) | daily records `base.endHp` | 3 / 14 / 40 / 80 |
 | `heroes` | High school | hero stars banked (each closed day adds every routine's star rating, 0-5 each; High school v2, 2026-10-31) | daily records `stars` | 10 / 75 / 300 / 750 |
 | `bestdays` | Water tower (was the Windmill) | planned days (every priority slot set ahead + at least 2 finished; 2026-11-25, was heavy days handled) | daily records `pri.p` / `pri.d` (v18), **plus the OPEN day live since 2026-12-17** (`VillageProgress.openPlannedDay` + script.js `plannedToday`, since the open record has no `pri.p`) | 2 / 5 / 15 / 30 |
 
@@ -212,7 +212,7 @@ makes sense (a day only counts once it can no longer change: closed days for `de
 `punctuality` may include today's running count). Days recorded before a field existed simply do not count.
 
 **Build 1 -- data + pure model (Sonnet, medium; Jest):**
-1. `CONFIG.VILLAGE_TIER_THRESHOLDS = { kind: [t2, t3, t4, t5] }` plus `VILLAGE_DEFENSE_HELD_FRAC` 0.75,
+1. `CONFIG.VILLAGE_TIER_THRESHOLDS = { kind: [t2, t3, t4, t5] }` plus `VILLAGE_DEFENSE_HELD_FRAC` 0.5 (0.75 until 2026-12-17),
    (The `VILLAGE_HEAVY_DAY_*` keys were removed 2026-11-25 with the heavy-day counter.)
 2. Daily record: add per-day routine attendance (e.g. `routines: { active, perfect }` or per-routine due/done, decide in the
    build) bumped through the existing `recordDaily` seams; frozen/KO'd routines excluded; bump `DailyRecord.v`, note it in
@@ -640,7 +640,7 @@ copy), hold-to-peek last.
   |---|---|---|
   | Hazy | player Lv 4 (the Geo Storm perk) | the starter; about the first week |
   | Overcast | Radio tower star 3 (18 nights) | nights survived, about 3 weeks |
-  | Fog | Jailhouse star 3 (14 nights held at 75%+ health) | defending the church |
+  | Fog | Jailhouse star 3 (14 nights held at 50%+ health) | defending the church |
   | Storm | Water tower (was the Windmill) star 3 (5 heavy days handled) | surviving hard days |
   | Clear | Radio tower star 4 (50 nights) | the one you really earn |
 

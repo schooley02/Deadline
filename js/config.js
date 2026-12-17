@@ -771,7 +771,7 @@ const CONFIG = {
         goals: [10, 60, 180, 400],
         bestdays: [2, 5, 15, 30],         // Water tower (was the Windmill): planned days (every priority slot set ahead + at least 2 finished; Jeremy 2026-11-25). Same ladder as the heavy-day days it replaced; re-check with real play data
     },
-    VILLAGE_DEFENSE_HELD_FRAC: 0.75, // a night counts for the Police station when the church ends the day at >= this fraction of MAX_BASE_HEALTH
+    VILLAGE_DEFENSE_HELD_FRAC: 0.5, // (was 0.75 until 2026-12-17: Jeremy, so a player pushing a little past their limit still earns the star and sees the damaged church; DECISIONS 2026-12-17 (Police station line)) a night counts for the Police station when the church ends the day at >= this fraction of MAX_BASE_HEALTH
 
     // ---- Village tier DROPS (DECIDED 2026-11-03, Jeremy + Claude; DECISIONS "Village tier drops"; docs/ECONOMY.md "Village tier drops") ----
     // Reaching star N of a building (N = 2..5; every building starts at star 1, which pays nothing) adds ONE fixed item to the HELD

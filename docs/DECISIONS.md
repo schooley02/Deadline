@@ -4,6 +4,13 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-12-17 (Police station line 75% -> 50%) -- Claude app session, Sonnet 5.5; Jeremy ("should the police station let the users earn a star at lower than 75% base health ... we want the user to push themselves a little, in which case they should see more of the damaged base art")
+
+- **Changed (balance, `js/config.js` only):** `VILLAGE_DEFENSE_HELD_FRAC` 0.75 -> **0.5**. A night counts for the Police station when the church ends the day at 50% health or better AND the day was defended (Momentum, unchanged). Mirrors updated: `villageProgress.js` `DEFAULT_DEFENSE_FRAC`, the Police station card text (also now says "after a day you defended" and that a little damage is fine), `test/villageProgress.test.js`, WORLD_FEEDBACK_PLAN.
+- **Why 50%:** the church art has states at 75 / 50 / 25 / 0, so a player earning the star regularly sees the 75% and 50% damaged church; only 25% and burnt out cost the star. The 75% line was a cliff that rewards avoiding damage (and tempts fudging); a lower line eases it but a cliff remains.
+- **Kept:** the defended-day (priority finished) requirement, the effort signal; without it the station would drift into the Broadcast tower (nights survived).
+- **Not changed, WATCH:** star thresholds `[3, 14, 40, 80]` -- nights will now count faster, so retune from real play after a couple of weeks (log old -> new here). Rejected for now: graded credit (full at 75%+, partial 50-75%) -- removes the cliff but needs tenths-style credit like the Lab; revisit if 50% still feels cliff-like.
+
 ## 2026-12-18 (early-completion priority notice BUILT) -- Claude app session, Sonnet 5.5, code
 
 - **Built to the 2026-12-17 spec (docs/PRIORITY_SLOTS_PLAN.md Q1-Q6, unchanged).** `Items.completeItem` asks first when an open priority that owns a slot is due on a LATER local day: `earlyPriorityInfo` -> `deps.onEarlyPriority(item, {dueKey, todayKey, canOffer, left}, resolve)`; the task stays open until the answer, then `completeItem` runs again with `opts.earlyResolved`. `opts.skipEarlyNotice` is the explicit opt (evening check, anytime evening card, next-morning card).
