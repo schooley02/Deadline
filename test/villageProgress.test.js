@@ -276,11 +276,51 @@ describe('counters', () => {
             expect(VillageProgress.counters(ctx({ days: [old] })).bestdays).toBe(0);
             expect(VillageProgress.plannedDays([day(dated(1))], 3)).toEqual({ planned: 0, perfect: 0 });
         });
-        test('the open day never counts (pri.p is written at close); other runs are ignored', () => {
-            const open = plan(dated(2), 3, 3);
-            expect(VillageProgress.counters(ctx({ days: [plan(dated(1), 3, 2)], today: open })).bestdays).toBe(1);
+        // LIVE OPEN DAY (Jeremy, 2026-12-17; DECISIONS 2026-12-17 "Water tower counts today live"): "I plan a priority task
+        // for tomorrow. tomorrow comes and I complete the task. completing that task should count toward water tower credit
+        // when it is completed rather than at the day's close." The open record has no `pri.p` (closeDailyRecord writes it),
+        // so the caller passes today's planned-slot count as `plannedToday`.
+        test('the open day counts as soon as it qualifies, from plannedToday; other runs are ignored', () => {
+            const open = plan(dated(2), 0, 2); // pri.p is 0 on an open record -- the plan count rides on plannedToday
+            expect(VillageProgress.counters(ctx({ days: [plan(dated(1), 3, 2)], today: open, plannedToday: 3 })).bestdays).toBe(2);
             const other = Object.assign(plan(dated(3), 3, 3), { run: RUN + 1 });
             expect(VillageProgress.counters(ctx({ days: [other] })).bestdays).toBe(0);
+            // an open day of ANOTHER run is still ignored, however well it was planned
+            const openOther = Object.assign(plan(dated(2), 0, 3), { run: RUN + 1 });
+            expect(VillageProgress.counters(ctx({ today: openOther, plannedToday: 3 })).bestdays).toBe(0);
+        });
+        test('the open day needs the same two things: every slot set ahead AND the finished minimum', () => {
+            const two = ctx({ today: plan(dated(2), 0, 2), plannedToday: 3 });
+            const one = ctx({ today: plan(dated(2), 0, 1), plannedToday: 3 });
+            const short = ctx({ today: plan(dated(2), 0, 3), plannedToday: 2 }); // a slot was set on the day itself
+            expect(VillageProgress.counters(two).bestdays).toBe(1);
+            expect(VillageProgress.counters(one).bestdays).toBe(0);
+            expect(VillageProgress.counters(short).bestdays).toBe(0);
+        });
+        test('an undo takes the open day back (pri.d decrements, like the Command Post)', () => {
+            expect(VillageProgress.counters(ctx({ today: plan(dated(2), 0, 2), plannedToday: 3 })).bestdays).toBe(1);
+            expect(VillageProgress.counters(ctx({ today: plan(dated(2), 0, 1), plannedToday: 3 })).bestdays).toBe(0);
+        });
+        test('a caller that passes no plannedToday (older wiring, tests) contributes nothing for the open day', () => {
+            expect(VillageProgress.counters(ctx({ today: plan(dated(2), 0, 3) })).bestdays).toBe(0);
+            expect(VillageProgress.counters(ctx({ today: plan(dated(2), 3, 3) })).bestdays).toBe(0); // a stray pri.p is not read either
+        });
+        test('a perfect plan is credited live too, so the card line agrees with its bar', () => {
+            const c = ctx({ days: [plan(dated(1), 3, 3)], today: plan(dated(2), 0, 3), plannedToday: 3 });
+            expect(VillageProgress.counters(c).bestdays).toBe(2);
+            expect(VillageProgress.extras(c).perfectPlans).toBe(2);
+            // two finished of three is a planned day but not a perfect one
+            const part = ctx({ today: plan(dated(2), 0, 2), plannedToday: 3 });
+            expect(VillageProgress.counters(part).bestdays).toBe(1);
+            expect(VillageProgress.extras(part).perfectPlans).toBe(0);
+        });
+        test('openPlannedDay is pure and needs a record', () => {
+            expect(VillageProgress.openPlannedDay(null, 3, 3, 2)).toEqual({ planned: false, perfect: false });
+            expect(VillageProgress.openPlannedDay(plan(dated(2), 0, 2), 3, 3, 2)).toEqual({ planned: true, perfect: false });
+            expect(VillageProgress.openPlannedDay(plan(dated(2), 0, 3), 3, 3, 2)).toEqual({ planned: true, perfect: true });
+            expect(VillageProgress.openPlannedDay(plan(dated(2), 0, 3), 2, 3, 2)).toEqual({ planned: false, perfect: false });
+            // the slot count and minimum are parameters here too
+            expect(VillageProgress.openPlannedDay(plan(dated(2), 0, 1), 2, 2, 1)).toEqual({ planned: true, perfect: false });
         });
         test('the slot count and the finished minimum are parameters', () => {
             expect(VillageProgress.plannedDays([plan(dated(1), 2, 1)], 2, 1)).toEqual({ planned: 1, perfect: 0 });

@@ -15,7 +15,7 @@
  *   lurkers      Gym           days with no slips (at least one bad habit resolved, none slipped)
  *   defense      Police station nights the church ended at >= 75% health AND the day was defended (Momentum, 2026-11-11)
  *   heroes       High school   hero stars banked: each closed day adds every routine's star rating at day close (0-5 each)
- *   bestdays     Water tower   planned days (Jeremy, 2026-11-25): every priority slot of the day was SET AHEAD (DailyRecord v18 `pri.p`) and at
+ *   bestdays     Water tower   planned days (Jeremy, 2026-11-25; the OPEN day counts live since 2026-12-17): every priority slot of the day was SET AHEAD (DailyRecord v18 `pri.p`) and at
  *                              least two priorities were finished (`pri.d`). A perfect plan (all slots finished) is a card line, never a star
  *
  *   goals        Lab           Lab credit (tenths of a person cured; DailyRecord v19 `pg.credit`, closed days + the open day). docs/LAB_PLAN.md
@@ -141,6 +141,10 @@ const VillageProgress = (() => {
      * `slots` were finished too. A "not needed today" priority is moved to another day, so it never counts as finished. Days recorded
      * before DailyRecord v18 have no `pri.p` and count 0.
      */
+    function plannedDayFrom(p, d, need, min) {
+        if (p < need) return { planned: false, perfect: false };
+        return { planned: d >= min, perfect: d >= need };
+    }
     function plannedDays(days, slots, minDone) {
         const need = slots > 0 ? Math.floor(slots) : DEFAULT_PRIORITY_SLOTS;
         const min = minDone > 0 ? Math.floor(minDone) : DEFAULT_PLANNED_MIN_DONE;
@@ -148,11 +152,32 @@ const VillageProgress = (() => {
         for (let i = 0; i < days.length; i++) {
             const r = days[i];
             if (num(r && r.pri && r.pri.p) < need) continue;
-            const done = num(r.pri.d);
-            if (done >= min) planned += 1;
-            if (done >= need) perfect += 1;
+            const one = plannedDayFrom(num(r.pri.p), num(r.pri.d), need, min);
+            if (one.planned) planned += 1;
+            if (one.perfect) perfect += 1;
         }
         return { planned, perfect };
+    }
+
+    /**
+     * The OPEN day's planned-day credit (Jeremy, 2026-12-17; DECISIONS 2026-12-17 "Water tower counts today live"):
+     * "I plan a priority task for tomorrow. tomorrow comes and I complete the task. completing that task should count
+     * toward water tower credit when it is completed rather than at the day's close." The Water tower was the ONLY
+     * counter reading closed days alone (`slain`, `punctuality` and `goals` already add the open day), so a day you
+     * planned and finished sat at its old tier until midnight.
+     *
+     * The open record carries no `pri.p` -- it is written by `State.closeDailyRecord` from `State.priorityPlanned` --
+     * so the caller hands today's planned-slot count over as `plannedToday`. Today's plan is already frozen and
+     * authoritative: a future day's slots are a free draft, but "from its rollover a slot stays spent (and planned)"
+     * (js/dailyRecord.js, v18). Credit can still go back DOWN within the day: `pri.d` decrements on an undo, exactly
+     * like the Command Post's live count, and village tiers already fall and re-climb without double-paying a drop
+     * (`currentRunStats.villageDropsPaid`).
+     */
+    function openPlannedDay(today, plannedToday, slots, minDone) {
+        if (!today) return { planned: false, perfect: false };
+        const need = slots > 0 ? Math.floor(slots) : DEFAULT_PRIORITY_SLOTS;
+        const min = minDone > 0 ? Math.floor(minDone) : DEFAULT_PLANNED_MIN_DONE;
+        return plannedDayFrom(num(plannedToday), num(today.pri && today.pri.d), need, min);
     }
 
     /** Water tower flavour line: a clean day (something due, nothing missed) right after a rough one (misses or damage). */
@@ -209,8 +234,9 @@ const VillageProgress = (() => {
             defense: days.filter((r) => churchHeld(r, c.maxHp, o.defenseFrac) && (typeof c.countsAsNight !== 'function' || c.countsAsNight(r))).length,
             // High school v2 (2026-10-31): banked hero stars, summed over this run's closed days. Days from before the field existed count 0.
             heroes: days.reduce((sum, r) => sum + starsTotal(r), 0),
-            // Water tower (2026-11-25): planned days, from the closed days only (`pri.p` is written at close).
-            bestdays: plannedDays(days, o.prioritySlots, o.plannedMinDone).planned,
+            // Water tower (2026-11-25; the open day counts LIVE since 2026-12-17, Jeremy -- see openPlannedDay).
+            bestdays: plannedDays(days, o.prioritySlots, o.plannedMinDone).planned
+                + (openPlannedDay(today, c.plannedToday, o.prioritySlots, o.plannedMinDone).planned ? 1 : 0),
             // Lab (2026-11-26, docs/LAB_PLAN.md): Lab credit (tenths of a person cured) goals paid in this run: closed days' `pg.credit` plus the open day's.
             goals: days.reduce((s, r) => s + creditOf(r), 0) + (today ? creditOf(today) : 0),
         };
@@ -230,10 +256,13 @@ const VillageProgress = (() => {
         const c = ctx || {};
         const o = opts(c);
         const days = runDays(c.days, c.runNumber);
+        const today = c.today && c.today.run === c.runNumber ? c.today : null;
         return {
             attendanceStreak: attendanceStreak(days),
             comebackDays: comebackDays(days),
-            perfectPlans: plannedDays(days, o.prioritySlots, o.plannedMinDone).perfect,
+            // A perfect plan is credited live too, so the card line agrees with the bar above it (2026-12-17).
+            perfectPlans: plannedDays(days, o.prioritySlots, o.plannedMinDone).perfect
+                + (openPlannedDay(today, c.plannedToday, o.prioritySlots, o.plannedMinDone).perfect ? 1 : 0),
         };
     }
 
@@ -247,6 +276,7 @@ const VillageProgress = (() => {
         compute,
         extras,
         plannedDays,
+        openPlannedDay,
         comebackDays,
         attendanceStreak,
         isPerfectAttendance,

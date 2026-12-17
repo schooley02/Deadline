@@ -74,6 +74,51 @@ Wording: player-facing text says **Priority** / **priority slot(s)**, never "Hig
 - sw bump; wording-rule scan (no "High Priority" left in player-facing text except what Jeremy keeps).
 - Phone check: pips at 390 / 360 / 844x390 landscape (the landscape pager's Tomorrow page shows tomorrow's pips), the form label at 0 left, unmark confirm, the reset notice.
 
+## Completing a future-dated priority early (DESIGNED 2026-12-17, Jeremy; NOT BUILT)
+
+DECISIONS 2026-12-17 (later). Came out of the Water tower live-credit fix: `State.bumpToday` always records on
+TODAY's record, so a priority finished before its due day bumps the completion day's `pri.d` and the day it was
+planned for can never reach `pri.d >= 2`. Jeremy was asked whether working ahead should credit those future days.
+
+**Jeremy's rule (verbatim):** "you shouldn't get credit for a future priority task that you completed on an earlier
+date. if you did complete it, it would count as a completed task on the day you completed it. You would need a popup
+notice asking if you want to make it a priority if the player has a priority slot available. if they don't have one
+available, the notice just needs to make them aware that completing today will free up the original planned days'
+priority slot that the task was using and would only count as a regular task."
+
+So, on completing an open priority task whose due day is LATER than today:
+
+1. **No Water tower credit for the planned day.** Already true today, and deliberately kept -- this is what closes the
+   farm route (set 3 priorities each for Fri/Sat/Sun, clear them Thursday, three planned days land at once), so no
+   per-day cap is needed.
+2. **The finish counts on the day it happened** -- also already true (`bumpToday`). The Command Post (`pri.d`, capped
+   per day) and the points/XP path are unaffected.
+3. **Ask at completion time.** If today has a priority slot free: a notice offering to make it one of TODAY's
+   priorities (so the work counts toward today's plan). If today has none free: a notice that says completing it now
+   RELEASES the planned day's priority slot and the task counts as a regular task.
+4. **Either way the planned day's slot is released** (`State.priorityMarks` and `State.priorityPlanned` for that due
+   day), since the task is no longer standing there -- today it stays spent on an already-done task, which also
+   silently blocks a replacement priority on that day.
+
+**Open questions (settle before building -- Opus):**
+- Does accepting "make it today's priority" SPEND one of today's three slots, or move the already-spent future slot
+  onto today (no net cost)? Moving it is kinder and matches "free up the original planned day's slot", but it lets a
+  player keep a priority streak alive without ever spending a slot on the day itself.
+- The task is being completed in the same gesture, so the priority flag only exists to be counted. Confirm the finish
+  is recorded with `pri: true` (`dailyTakesPrioritySlot`) when the player accepts -- and what `priQ` (the Momentum
+  age gate, `CONFIG.MOMENTUM.MIN_PRIORITY_AGE_MS`) should be for a task marked a priority at the moment it is
+  finished. Granting `priQ` there would let a player defend a night with a task that was never a priority during it.
+- Sub-tasks: a sub-task under a priority parent is `priorityInherited` and owns no slot of its own. Presumably no
+  notice for those -- confirm.
+- Routine task instances are never priority, so they are out of scope. Confirm.
+- Does the notice appear for a task completed from the agenda row's checkbox AND the zombie popup, or only one?
+- Should declining be remembered for the rest of the day (a "don't ask again today" stamp), like the evening check's?
+
+**Build shape:** `Items.completeItem` seam -> a new `Dialog.confirm` / notice surface (never a native box, per
+`docs/DIALOG_PLAN.md`); slot release through `Items.setPriority`'s existing release path, never by hand; the planned
+map through `deps.setPriorityPlanned`. A DailyRecord counter is probably NOT needed (nothing new happens in the day
+that is not already `complete` + `pri`), but check the daily-record guardrail in CLAUDE.md before building.
+
 ## Open questions (none block Build A)
 
 - Pip placement in phone LANDSCAPE (the one-day pager): list header row vs. the HUD. Default: list header row, same as portrait.

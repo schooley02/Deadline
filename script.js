@@ -125,13 +125,20 @@ document.addEventListener('DOMContentLoaded', () => {
             today,
             runNumber,
             maxHp: CONFIG.MAX_BASE_HEALTH,
+            // Water tower (2026-12-17, Jeremy): the open day counts live. Its `pri.p` is only written at close, so hand
+            // today's planned-slot count over from State.priorityPlanned (VillageProgress.openPlannedDay reads it).
+            plannedToday: (today && today.date && typeof PrioritySlots !== 'undefined')
+                ? PrioritySlots.marksFor(State.getPriorityPlanned(), today.date) : 0,
         };
     }
     function villageProgressNow() {
         try {
             const ctx = villageContext();
             const key = [ctx.nightsSurvived, ctx.runStats.tasksCompleted, ctx.runStats.subtasksCompleted, ctx.runStats.habitsCompleted, ctx.runStats.goodHabitsCompleted,
-                villageCache.daysKey, JSON.stringify(ctx.today && ctx.today.done)].join('|');
+                villageCache.daysKey, JSON.stringify(ctx.today && ctx.today.done),
+                // Water tower / Command Post read the open day's priority tallies (2026-12-17): a finish that changes only
+                // `pri` must bust the cache, or the card keeps its old bar until something else moves.
+                JSON.stringify(ctx.today && ctx.today.pri), ctx.plannedToday].join('|');
             if (villageCache.key !== key) {
                 villageCache.progress = VillageProgress.compute(ctx);
                 villageCache.key = key;

@@ -205,7 +205,7 @@ building opens a card that shows how far it is to the next tier.
 | `lurkers` | Boxing gym | days with no slips (>= 1 bad habit due, 0 slipped) | daily records `lurk` | 3 / 14 / 40 / 80 |
 | `defense` | Jailhouse | nights the church held (day ended >= 75% health) | daily records `base.endHp` | 3 / 14 / 40 / 80 |
 | `heroes` | High school | hero stars banked (each closed day adds every routine's star rating, 0-5 each; High school v2, 2026-10-31) | daily records `stars` | 10 / 75 / 300 / 750 |
-| `bestdays` | Water tower (was the Windmill) | planned days (every priority slot set ahead + at least 2 finished; 2026-11-25, was heavy days handled) | daily records `pri.p` / `pri.d` (v18) | 2 / 5 / 15 / 30 |
+| `bestdays` | Water tower (was the Windmill) | planned days (every priority slot set ahead + at least 2 finished; 2026-11-25, was heavy days handled) | daily records `pri.p` / `pri.d` (v18), **plus the OPEN day live since 2026-12-17** (`VillageProgress.openPlannedDay` + script.js `plannedToday`, since the open record has no `pri.p`) | 2 / 5 / 15 / 30 |
 
 Day-based counters use this run's closed days in `deadline.days` (matching `run`) plus the open `save.today` where it
 makes sense (a day only counts once it can no longer change: closed days for `defense`, `heroes`, `bestdays`, `lurkers`;

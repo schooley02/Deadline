@@ -219,4 +219,23 @@ describe('Build 2: real tiers + tappable buildings (2026-10-30)', () => {
         // the closed-days store is read once per day/run change, not every tick
         expect(script).toContain('villageCache.daysKey !== daysKey');
     });
+
+    // Water tower live credit (Jeremy, 2026-12-17; DECISIONS 2026-12-17 "Water tower counts today live").
+    // Jest never loads script.js, so this wiring is only checkable as source text -- and without it the
+    // pure change in js/villageProgress.js does nothing at all in the real game.
+    test('the village context hands over today\'s planned-slot count for the open day', () => {
+        expect(script).toContain('plannedToday:');
+        expect(script).toContain('PrioritySlots.marksFor(State.getPriorityPlanned()');
+    });
+
+    test('the progress cache busts on a change to the open day\'s priority tallies', () => {
+        // the key used to hold only `today.done`, so finishing a priority could leave the Water tower bar stale.
+        // Anchor on villageProgressNow: script.js has other `const key = [...].join('|')` caches (Momentum's is first).
+        const from = script.indexOf('function villageProgressNow');
+        expect(from).toBeGreaterThan(-1);
+        const start = script.indexOf('const key = [', from);
+        const key = script.slice(start, script.indexOf(".join('|')", start));
+        expect(key).toContain('ctx.today && ctx.today.pri');
+        expect(key).toContain('ctx.plannedToday');
+    });
 });
