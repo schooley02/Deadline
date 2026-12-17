@@ -1182,6 +1182,21 @@ document.addEventListener('DOMContentLoaded', () => {
         return {
             activeItems: State.getActiveItems(),
             completedItems: () => State.getCompletedItems(),
+            // Early completion of a future-dated priority (2026-12-17, docs/PRIORITY_SLOTS_PLAN.md): Items hands over the question, the answer
+            // comes back through `resolve` ('today' | 'regular'; nothing = cancelled) and Items finishes the completion itself.
+            onEarlyPriority: (item, info, resolve) => {
+                const per = (typeof CONFIG !== 'undefined' && CONFIG.PRIORITY_SLOTS_PER_DAY) || 3;
+                if (info.canOffer) {
+                    Dialog.choose('This priority is planned for a later day. Finish it as one of today\'s priorities? That uses one of today\'s ' + per + ' priority slots (' + info.left + ' left) and frees the planned day\'s slot. Or finish it as a regular task.', {
+                        title: 'Finished early', okLabel: 'Today\'s priority', altLabel: 'Regular task', cancelLabel: 'Cancel',
+                    }).then((pick) => resolve(pick === 'ok' ? 'today' : pick === 'alt' ? 'regular' : null));
+                } else {
+                    Dialog.confirm('This priority is planned for a later day, and today has no priority slot left. Finishing it now frees the planned day\'s slot, and it counts as a regular task.', {
+                        title: 'Finished early', confirmLabel: 'Finish it', cancelLabel: 'Cancel',
+                    }).then((yes) => resolve(yes ? 'regular' : null));
+                }
+            },
+            onEarlyPriorityDone: () => { if (typeof refreshPrioritySlots === 'function') refreshPrioritySlots(); },
             definedHabits: () => State.getDefinedHabits(),
             // Routine task occurrence history (2026-10-31): items.js records
             // success/miss on the task definition. Getter for the same
@@ -1510,7 +1525,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function eveningCheckDeps() {
         return {
             getCandidates: () => GoalCheck.eveningCandidates(State.getActiveItems(), State.getDefinedHabits(), Date.now()),
-            completeItem: (id, opts) => Items.completeItem(id, itemsDeps(), opts),
+            completeItem: (id, opts) => Items.completeItem(id, itemsDeps(), Object.assign({ skipEarlyNotice: true }, opts)),
             indulgeHabit: (id, opts) => Items.indulgeHabit(id, itemsDeps(), opts),
             setLoggedMinutes: (id, minutes) => Items.setLoggedTime(id, minutes * 60000, itemsDeps(), { collapse: true }),
             onDismiss: () => { eveningDismissedFor = DailyRecord.dateKey(Date.now()); },
@@ -1527,7 +1542,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // (free before ~8 PM, a Long charge inside the last 4 hours); "Keep today's deadline, don't ask again" (and closing the check,
             // 2026-11-27) = answered for tonight (stamp).
             getTaskCandidates: () => AnytimeCheck.eveningCandidates(State.getActiveItems(), Date.now()),
-            completeTask: (id) => Items.completeItem(id, itemsDeps()),
+            completeTask: (id) => Items.completeItem(id, itemsDeps(), { skipEarlyNotice: true }),
             leaveTask: (id) => {
                 const task = State.getActiveItems().find(i => i.id === id && i.type === 'task');
                 if (!task) return;
@@ -1602,7 +1617,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const before = State.getAnytimeCreditUses();
                 const useCredit = eligible && anytimeCreditInfo().left > 0;
                 if (useCredit) State.setAnytimeCreditUses(AnytimeCheck.spendCredit(before, Date.now(), CONFIG.ANYTIME_MORNING_CREDIT_WINDOW_MS));
-                const res = Items.completeItem(id, itemsDeps(), useCredit ? { onTime: true } : undefined);
+                const res = Items.completeItem(id, itemsDeps(), useCredit ? { onTime: true, skipEarlyNotice: true } : { skipEarlyNotice: true });
                 if (res && res.ok === false) State.setAnytimeCreditUses(before);
             },
             getCredit: () => { const info = anytimeCreditInfo(); return { left: info.left, text: AnytimeCheck.creditText(info) }; },

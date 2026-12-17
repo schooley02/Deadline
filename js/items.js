@@ -547,6 +547,34 @@ const Items = (() => {
         return PrioritySlots.dayKey(new Date());
     }
 
+    // Early completion (2026-12-17): is this an open priority that owns a slot on a LATER day than today? -> { dueKey, todayKey, canOffer, left }.
+    function earlyPriorityInfo(item, deps) {
+        try {
+            if (typeof PrioritySlots === 'undefined' || !item || item.type !== 'task' || !item.isHighPriority || item.priorityInherited) return null;
+            if (!PrioritySlots.takesSlot(item, priorityParentOf(item, deps))) return null;
+            const dueKey = PrioritySlots.dayKey(item.dueDateTime), todayKey = todayPriorityKey();
+            if (!PrioritySlots.isOpenDay(dueKey, todayKey)) return null;
+            const marks = hasSlotDeps(deps) ? PrioritySlots.marksFor(deps.getPriorityMarks(), todayKey) : PrioritySlots.perDayOf(null);
+            const left = PrioritySlots.remaining(marks, priorityPerDay());
+            return { dueKey, todayKey, canOffer: left > 0, left };
+        } catch (err) { return null; }
+    }
+    // Both answers release the planned day's slot (marks + planned maps). 'today' then SPENDS one of today's slots (Jeremy: spend, not move) and
+    // keeps the flag so the finish records `pri`; `priorityPulledForward` keeps it out of the planned day's done count. 'regular' clears the flag.
+    function applyEarlyPriorityChoice(item, choice, early, deps) {
+        releasePrioritySlot(early.dueKey, deps);
+        if (choice === 'today' && early.canOffer && hasSlotDeps(deps)) {
+            deps.setPriorityMarks(PrioritySlots.addMark(deps.getPriorityMarks(), early.todayKey));
+            item.priorityPulledForward = true;
+            recordDaily(deps, 'pri', { mark: 1 });
+        } else {
+            item.isHighPriority = false;
+            delete item.priorityInherited;
+        }
+        syncPriorityLook(item);
+        if (typeof deps.onPriorityChanged === 'function') deps.onPriorityChanged(item, choice === 'today' ? 'pull' : 'unmark');
+    }
+
     function dropInheritedPriority(parent, deps) {
         (deps.activeItems || []).forEach((c) => {
             if (c.parentId === parent.id && c.type === 'task' && c.priorityInherited) {
@@ -778,6 +806,23 @@ const Items = (() => {
         // the pre-existing isGameOver/not-found early returns.
         if (item.type === 'task' && item.subTasks && item.subTasks.length > 0) {
             return { ok: false, reason: 'subtasks_remaining', remaining: item.subTasks.length };
+        }
+
+        // Early completion of a future-dated priority (DESIGNED 2026-12-17, Jeremy; docs/PRIORITY_SLOTS_PLAN.md): finishing a priority
+        // before its due day asks first (offer today's slot, or warn the planned slot is released). The host (deps.onEarlyPriority) shows
+        // the dialog and calls back with 'today' | 'regular' (anything else = cancelled), then this runs again with opts.earlyResolved.
+        // opts.skipEarlyNotice is the explicit opt for the evening check and next-morning card.
+        if (!(opts && (opts.skipEarlyNotice === true || opts.earlyResolved === true)) && typeof deps.onEarlyPriority === 'function') {
+            const early = earlyPriorityInfo(item, deps);
+            if (early) {
+                deps.onEarlyPriority(item, early, (choice) => {
+                    if (choice !== 'today' && choice !== 'regular') return;
+                    applyEarlyPriorityChoice(item, choice, early, deps);
+                    completeItem(itemId, deps, Object.assign({}, opts, { earlyResolved: true }));
+                    if (typeof deps.onEarlyPriorityDone === 'function') deps.onEarlyPriorityDone(item);
+                });
+                return { ok: false, reason: 'early_priority_pending' };
+            }
         }
 
         // opts.onTime (Anytime Build 3, 2026-11-02, Jeremy): the next-morning card's "Done" for an anytime task that attacked
@@ -1964,6 +2009,7 @@ const Items = (() => {
             priQ: item.creditedOnTime !== true && dailyTakesPrioritySlot(item, deps) && dailyPriorityQualifies(item, dailyCompletedAtMs) // v14: mirrors the completion
         });
         delete item.creditedOnTime; // a later re-completion is judged afresh
+        if (item.priorityPulledForward) { item.isHighPriority = false; delete item.priorityPulledForward; syncPriorityLook(item); } // early finish undone: no slot stands on its due day (today's stays spent)
         goalProgress(item, deps, -1);
         // Habit Goals Build 3 (daily record v5): the undone answer's goal entry goes with it (same closed-day guard via `at`).
         if (item.type === 'habit') {

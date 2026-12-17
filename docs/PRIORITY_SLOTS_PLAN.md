@@ -74,7 +74,7 @@ Wording: player-facing text says **Priority** / **priority slot(s)**, never "Hig
 - sw bump; wording-rule scan (no "High Priority" left in player-facing text except what Jeremy keeps).
 - Phone check: pips at 390 / 360 / 844x390 landscape (the landscape pager's Tomorrow page shows tomorrow's pips), the form label at 0 left, unmark confirm, the reset notice.
 
-## Completing a future-dated priority early (DESIGNED 2026-12-17, Jeremy; NOT BUILT)
+## Completing a future-dated priority early (DESIGNED 2026-12-17, Jeremy; BUILT 2026-12-18, sw v476)
 
 DECISIONS 2026-12-17 (later). Came out of the Water tower live-credit fix: `State.bumpToday` always records on
 TODAY's record, so a priority finished before its due day bumps the completion day's `pri.d` and the day it was
@@ -100,24 +100,38 @@ So, on completing an open priority task whose due day is LATER than today:
    day), since the task is no longer standing there -- today it stays spent on an already-done task, which also
    silently blocks a replacement priority on that day.
 
-**Open questions (settle before building -- Opus):**
-- Does accepting "make it today's priority" SPEND one of today's three slots, or move the already-spent future slot
-  onto today (no net cost)? Moving it is kinder and matches "free up the original planned day's slot", but it lets a
-  player keep a priority streak alive without ever spending a slot on the day itself.
-- The task is being completed in the same gesture, so the priority flag only exists to be counted. Confirm the finish
-  is recorded with `pri: true` (`dailyTakesPrioritySlot`) when the player accepts -- and what `priQ` (the Momentum
-  age gate, `CONFIG.MOMENTUM.MIN_PRIORITY_AGE_MS`) should be for a task marked a priority at the moment it is
-  finished. Granting `priQ` there would let a player defend a night with a task that was never a priority during it.
-- Sub-tasks: a sub-task under a priority parent is `priorityInherited` and owns no slot of its own. Presumably no
-  notice for those -- confirm.
-- Routine task instances are never priority, so they are out of scope. Confirm.
-- Does the notice appear for a task completed from the agenda row's checkbox AND the zombie popup, or only one?
-- Should declining be remembered for the rest of the day (a "don't ask again today" stamp), like the evening check's?
+**ANSWERED (Jeremy, 2026-12-17; all six settled -- the spec is complete and ready for a Sonnet build):**
+
+- **Q1 -- Accepting "make it today's priority" SPENDS one of today's three** (Jeremy: "spend one of today's three"). The
+  future day's slot is released and a TODAY slot is spent -- not moved across at no net cost. Rejected: moving the
+  slot, which would let a player pull three planned priorities forward every morning and bank planned days without
+  ever spending a slot on the day itself. "Three a day" keeps meaning three a day. The offer therefore only appears
+  when today has a slot free (`PrioritySlots.available` > 0); with none free the player gets the plain notice.
+- **Q2 -- a pulled-forward priority DOES defend the night.** (Jeremy agreed). The finish records `pri: true`, and `priQ`
+  keeps its existing rule: `dailyPriorityQualifies` gates on the item's `creationTime` being at least
+  `CONFIG.MOMENTUM.MIN_PRIORITY_AGE_MS` (10 min) old, NOT on when it was marked a priority -- so a task planned on an
+  earlier day passes it for free. That is the intent: the gate exists to stop create-and-finish spam, and this task
+  is neither new nor spam. Do NOT re-gate `priQ` on the acceptance moment.
+- **Q3 -- the notice fires from the `Items.completeItem` seam** (Jeremy agreed), so every entry point gets it -- agenda row
+  checkbox, sub-task checkbox, zombie popup -- **except the evening check and the next-morning card, where it is
+  suppressed**. Those cards are already a list of Done / Later buttons and a popup mid-list would interrupt; they also
+  settle TODAY's work, so an early-completion notice rarely applies there. Pass the suppression as an explicit opt
+  from those two call sites, never by sniffing the caller.
+- **Q4 -- ask once per task; no "don't ask again today" stamp for now** (Jeremy agreed). Add one later only if it proves
+  chatty in play -- judge it from real use rather than guessing now.
+- **Q5 -- sub-tasks: notice ONLY for a sub-task that owns its own slot.** A sub-task under a priority parent is
+  `priorityInherited` and `PrioritySlots.takesSlot` returns false for it (no slot to release) -- no notice. A
+  sub-task marked priority on its own does own a slot of its due day and gets the full treatment. (Its due date is
+  clamped to be no later than its parent's, `Items.clampedSubTaskDueDate`, so it can still be future-dated.)
+- **Q6 -- routine task instances are OUT OF SCOPE** (Jeremy: "out of scope"). Routine task definitions are never priority
+  and instances spawn normal, so nothing can reach this path. No code needed; recorded so it is not re-litigated.
 
 **Build shape:** `Items.completeItem` seam -> a new `Dialog.confirm` / notice surface (never a native box, per
 `docs/DIALOG_PLAN.md`); slot release through `Items.setPriority`'s existing release path, never by hand; the planned
-map through `deps.setPriorityPlanned`. A DailyRecord counter is probably NOT needed (nothing new happens in the day
-that is not already `complete` + `pri`), but check the daily-record guardrail in CLAUDE.md before building.
+map through `deps.setPriorityPlanned`. Gate on `PrioritySlots.takesSlot(item, parent)` (which already answers Q5) plus
+a due-day-is-later-than-today check. A DailyRecord counter is probably NOT needed (nothing new happens in the day that
+is not already `complete` + `pri`), but check the daily-record guardrail in CLAUDE.md before building. `Items.setPriority`
+stays the ONLY way `isHighPriority` changes.
 
 ## Open questions (none block Build A)
 

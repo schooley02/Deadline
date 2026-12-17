@@ -92,7 +92,7 @@ const PrioritySlots = (() => {
         let n = 0;
         for (let i = 0; i < done.length; i++) {
             const item = done[i];
-            if (!isTask(item) || !item.isHighPriority) continue;
+            if (!isTask(item) || !item.isHighPriority || item.priorityPulledForward) continue; // pulled forward = counted on the day it was done
             if (dayKey(item.dueDateTime) !== key) continue;
             if (takesSlot(item, findParent(item, lists))) n += 1;
         }

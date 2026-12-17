@@ -79,3 +79,20 @@ describe('Dialog.notice', () => {
         await b;
     });
 });
+
+describe('Dialog.choose (three buttons)', () => {
+    test('OK -> "ok", the middle button -> "alt", Cancel -> "cancel"', async () => {
+        for (const [sel, want] of [['.dialog-ok', 'ok'], ['.dialog-alt', 'alt'], ['.dialog-cancel', 'cancel']]) {
+            const p = Dialog.choose('Pick', { okLabel: 'A', altLabel: 'B', cancelLabel: 'C' });
+            await tick();
+            document.querySelector(sel).click();
+            expect(await p).toBe(want);
+        }
+    });
+    test('dismissing the dialog counts as cancel', async () => {
+        const p = Dialog.choose('Pick', { okLabel: 'A', altLabel: 'B' });
+        await tick();
+        document.querySelector('.dialog-overlay').remove();
+        expect(await p).toBe('cancel');
+    });
+});
