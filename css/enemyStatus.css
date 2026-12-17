@@ -215,9 +215,8 @@
 /* [P2-GAME-010] Stage 1, Milestone 4, session 60 (2026-07-19): "fake walk"
    speed-up ahead of real animated sprite sheets (Stage 2, unscheduled — see
    ROADMAP.md/DECISIONS.md). A subtle bob+sway on transform simulates gait on
-   the existing static sprites; only animation-duration changes per tier, so
-   swapping in a real steps() sprite-sheet walk later is a drop-in change to
-   these three rules, not a rewrite. Deliberately NO glow/color/box-shadow
+   the existing static sprites. (It changed animation-duration per tier until
+   2026-12-17; all three tiers now share one duration -- see below.) Deliberately NO glow/color/box-shadow
    here — the streak fire effect (session 59) already owns glow, urgency is
    communicated by motion only (Jeremy's call). No ::before/::after used
    (both already claimed on habit enemies), and no new DOM nodes — same
@@ -232,16 +231,15 @@
     100% { transform: translateY(0) rotate(0deg); }
 }
 
-.enemy.urgency-calm {
-    animation: enemy-walk-bob 1.4s ease-in-out infinite;
-}
-
-.enemy.urgency-approaching {
-    animation: enemy-walk-bob 0.9s ease-in-out infinite;
-}
-
+/* ONE SPEED (Jeremy, 2026-12-17; DECISIONS 2026-12-17 "one walk speed"): the
+   three tiers were 1.4s / 0.9s / 0.5s and now share the middle duration, to
+   match the single walk rate in css/enemyAnim.css. Only the static-PNG
+   fallback still sees this bob -- every category has an animated atlas, and
+   `.has-anim-sprite` turns it off in css/enemyAnim.css. */
+.enemy.urgency-calm,
+.enemy.urgency-approaching,
 .enemy.urgency-urgent {
-    animation: enemy-walk-bob 0.5s ease-in-out infinite;
+    animation: enemy-walk-bob 0.9s ease-in-out infinite;
 }
 
 /* Same accessibility/settings gating as the streak effect (session 59).

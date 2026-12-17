@@ -7,7 +7,7 @@
  * below). The character is drawn at 128px inside each cell, facing left.
  *
  * State is picked by classes the game already sets on `.enemy`:
- *   (default)           walk   — speed from the `urgency-*` tier class
+ *   (default)           walk   — ONE speed, wherever it stands in the lane
  *   .urgency-calm       idle   — due > 4h away, effectively parked
  *   .lurker-parked      idle   — a negative-habit lurker parked beside the base
  *   .enemy-at-base      attack — overdue, camped at the church
@@ -119,19 +119,25 @@
     --fps: 8;
 }
 
-/* Walk speed by urgency tier (same tiers as the Stage 1 bob; js/loop.js sets them).
+/* Walk STATE by urgency tier (same tiers as the Stage 1 bob; js/loop.js sets them).
    'calm' (due > 4h away) is effectively parked at the right edge, so it IDLES
    instead of walking in place (Jeremy's call, 2026-10-12); walking starts at
-   'approaching'. */
+   'approaching'.
+
+   ONE WALK SPEED (Jeremy, 2026-12-17; DECISIONS 2026-12-17 "one walk speed"):
+   'approaching' and 'urgent' no longer set --fps at all, so every walking
+   zombie runs the base rate on .enemy-sprite-sheet above (8 fps) no matter
+   where it stands in the lane. The old 8 / 12 split ran the entire 0-2 h band
+   -- the church's doorstep out to mid-lane -- at 12 fps, so pushing an
+   attacker back moved it to the middle of the field and left it sprinting at
+   the doorstep rate. Any walk-speed rule that comes back with the final sprite
+   sheets should be CONTINUOUS with lane distance, not three buckets. */
 .enemy.urgency-calm .enemy-sprite-sheet {
     --row: 1;
     --dy: var(--dy-idle);
     --frames: var(--n-idle);
     --fps: 5;
 }
-/* Frame rates, not durations: 9 frames -> 1.1s / 0.75s per walk cycle, 7 frames -> 0.9s / 0.6s. */
-.enemy.urgency-approaching .enemy-sprite-sheet { --fps: 8; }
-.enemy.urgency-urgent .enemy-sprite-sheet      { --fps: 12; }
 
 /* Parked lurker (negative habit past its tempting time): idles beside the base. */
 .enemy.lurker-parked .enemy-sprite-sheet {

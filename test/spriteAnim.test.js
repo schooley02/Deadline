@@ -119,15 +119,34 @@ describe('assets, CSS and CONFIG stay in agreement', () => {
         expect(Math.abs(m.right - right)).toBeLessThanOrEqual(0.001);
     });
 
-    test('state rows: calm (parked) and lurkers idle, overdue attacks, tiers set walk speed', () => {
+    test('state rows: calm (parked) and lurkers idle, overdue attacks', () => {
         expect(css).toMatch(/\.enemy\.urgency-calm \.enemy-sprite-sheet\s*\{[^}]*--row:\s*1;[^}]*--frames:\s*var\(--n-idle\)/);
         expect(css).toMatch(/\.enemy\.lurker-parked \.enemy-sprite-sheet\s*\{[^}]*--row:\s*1/);
         expect(css).toMatch(/\.enemy\.enemy-at-base \.enemy-sprite-sheet\s*\{[^}]*--row:\s*2/);
-        expect(css).toMatch(/\.enemy\.urgency-approaching \.enemy-sprite-sheet\s*\{[^}]*--fps:\s*8/);
-        expect(css).toMatch(/\.enemy\.urgency-urgent \.enemy-sprite-sheet\s*\{[^}]*--fps:\s*12/);
         // calm must not be given a walk row override
         const calm = css.match(/\.enemy\.urgency-calm \.enemy-sprite-sheet\s*\{[^}]*\}/)[0];
         expect(calm).not.toMatch(/--row:\s*0/);
+    });
+
+    // ONE WALK SPEED (Jeremy, 2026-12-17; DECISIONS 2026-12-17 "one walk speed").
+    // The tiers used to set 8 fps (approaching) / 12 fps (urgent), which ran the whole
+    // 0-2 h band -- the doorstep out to mid-lane -- at the doorstep rate, so a pushback
+    // dropped an attacker in the middle of the field still sprinting. Walk rate now comes
+    // only from the base .enemy-sprite-sheet rule. If a speed ramp ever comes back it must
+    // be CONTINUOUS with lane distance, so these buckets must not return by accident.
+    test('one walk speed: no urgency tier sets a walk fps', () => {
+        expect(css).toMatch(/^\.enemy-sprite-sheet \{[^}]*--fps:\s*8;/m);
+        expect(css).not.toMatch(/\.enemy\.urgency-approaching \.enemy-sprite-sheet/);
+        expect(css).not.toMatch(/\.enemy\.urgency-urgent \.enemy-sprite-sheet/);
+        // 'calm' is a STATE (idle row for an item parked at the right edge), not a speed
+        expect(css).toMatch(/\.enemy\.urgency-calm \.enemy-sprite-sheet\s*\{[^}]*--fps:\s*5/);
+    });
+
+    // The static-PNG fallback bob (css/enemyStatus.css) shares the same single speed.
+    test('fallback walk bob: all three tiers share one duration', () => {
+        const status = fs.readFileSync(path.join(ROOT, 'css/enemyStatus.css'), 'utf8');
+        const bobs = status.match(/animation:\s*enemy-walk-bob\s+([\d.]+)s/g) || [];
+        expect(bobs.length).toBe(1);
     });
 
     test('playback is frame-rate based: cycle length derives from the frame count, never a fixed time', () => {
@@ -138,16 +157,16 @@ describe('assets, CSS and CONFIG stay in agreement', () => {
     });
 
     test('effective fps: same state => same fps for every category, whatever its frame count', () => {
-        const fpsOf = { walkApproaching: 8, walkUrgent: 12, idle: 5, attack: 8 };
+        const fpsOf = { walk: 8, idle: 5, attack: 8 };
         const durations = (frames, fps) => frames / fps;
         SpriteAnim.CATEGORIES.forEach((cat) => {
             const meta = JSON.parse(fs.readFileSync(path.join(ROOT, 'Assets/Zombies/anim', `${cat}.json`), 'utf8'));
             // cycle length * fps recovers the frame count exactly, i.e. playback speed does not depend on it
-            expect(durations(meta.animations.walk.frames, fpsOf.walkUrgent) * fpsOf.walkUrgent).toBe(meta.animations.walk.frames);
+            expect(durations(meta.animations.walk.frames, fpsOf.walk) * fpsOf.walk).toBe(meta.animations.walk.frames);
             expect(durations(meta.animations.attack.frames, fpsOf.attack)).toBeCloseTo(meta.animations.attack.frames / 8, 9);
         });
-        // sanity: the longest cycle anywhere stays calm enough to read (>= 0.5s for urgent walk, >= 0.8s idle)
-        expect(7 / fpsOf.walkUrgent).toBeGreaterThanOrEqual(0.5);
+        // sanity: the shortest cycle anywhere stays slow enough to read (>= 0.8s for a 7-frame walk / idle)
+        expect(7 / fpsOf.walk).toBeGreaterThanOrEqual(0.8);
         expect(7 / fpsOf.idle).toBeGreaterThanOrEqual(0.8);
     });
 

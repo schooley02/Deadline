@@ -97,10 +97,15 @@ const Clock = (() => {
         }
     }
 
-    // [P2-GAME-010] Stage 1 (2026-07-19, session 60): urgency tier for the
-    // CSS-only walk-speed-up, reusing the SAME 2h/4h zone boundaries
-    // calculateTimelinePosition already uses, so "walking faster" always
-    // agrees with "closer to the base." Deliberately returns null once an
+    // [P2-GAME-010] Stage 1 (2026-07-19, session 60): urgency tier, reusing the
+    // SAME 2h/4h zone boundaries calculateTimelinePosition already uses.
+    // NO LONGER SETS A WALK SPEED (Jeremy, 2026-12-17; DECISIONS 2026-12-17
+    // "one walk speed"): every walking zombie runs one rate wherever it stands
+    // in the lane, because the old three buckets ran the whole 0-2 h band at
+    // the doorstep rate. The tier is still live and still needed -- 'calm'
+    // selects the IDLE sprite row for an item parked at the right edge
+    // (css/enemyAnim.css), and all three gate the static-PNG fallback bob
+    // (css/enemyStatus.css). Deliberately returns null once an
     // item is overdue/arrived — items.js's markAsOverdue already adds
     // `.enemy-at-base` (border + pulse glow) for that state, and a "walking"
     // animation on an item that has stopped advancing (position is clamped

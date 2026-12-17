@@ -58,6 +58,7 @@ Order chosen so each step is small and testable. Tests pass before/after each; c
 - [x] Split style.css by component (2026-07-18, session 18) — 12 files under `css/`, mapped to the `js/ui/*.js` cluster boundaries where natural; `responsive.css` linked last (order-sensitive, see ARCHITECTURE.md/DECISIONS.md). Old root `style.css` deleted. **Milestone 2 fully CLOSED.**
 
 ## Known bugs (found, not yet scheduled)
+- [x] **Pushing back an attacking zombie left it sprinting at the doorstep rate from mid-lane** (found 2026-12-17, Jeremy; **fixed 2026-12-17, Claude app, Opus 5, sw v474**). Not a stale class: walk speed was three buckets of time-to-due and the `urgency-urgent` one (<= 2 h, 12 fps) covered the church's doorstep out to 50% of the lane, so a Medium pushback (due = now + 2 h exactly, the Base Health panel's hardcoded size) moved the zombie to mid-lane at the doorstep rate. Jeremy's call: ONE walk speed for every zombie wherever it stands, revisit with the final sprite sheets. Supersedes the session-60 tiers. DECISIONS 2026-12-17 (one walk speed). Full suite green (270 suites / 5,888); not yet phone-checked.
 - [x] **A morning-card on-time Done secured TODAY's momentum for yesterday's work** (found 2026-11-27, Jeremy; **fixed 2026-11-29, Claude app, Opus 5.5, sw v451**, option A). The on-time Done no longer counts toward `pri.q`; a "Done (counts late)" still does. DECISIONS 2026-11-27. Not yet seen in a browser.
 - [x] **Evening check re-opened on every return to the tab, and its buttons were unclear** (found ~2026-11-20, Jeremy's note; **fixed 2026-11-27, Claude app, Opus 5.5, sw v450**). Closing the check now silences the cards left for tonight (tasks and Break habits; morning card too), and the buttons read Done / Move to tomorrow / Keep today's deadline, don't ask again. DECISIONS 2026-11-27. Not yet seen in a browser.
 - [x] **Ice restarted a full hour when a background tab came back past the due time** (found 2026-11-27 08:49, Jeremy; **fixed 2026-11-27, Claude app, Opus 5.5, sw v449**). The live loop spent no ice across a gap and catch-up charged the gap at full rate. Now `Ice.spendGap` spends the ice used while away (from the zombie's arrival at the church) and `Damage.catchUpTicks` skips that stretch and applies the timer's half rate; reload path too. DECISIONS 2026-11-27, `test/ice-gap.test.js`. Not yet seen in a browser.
@@ -151,6 +152,11 @@ Ordering decided 2026-07-18 session 19 (Fable — see DECISIONS.md): 007 → 008
   found and fixed live before merge (stale urgency class surviving an edit-triggered overdue
   transition; stale urgency class surviving a save/restore because the DOM element rebuilds but the
   cached tier value doesn't) — see DECISIONS.md session 60.
+  **SPEED TIERS SUPERSEDED 2026-12-17 (Jeremy): one walk speed for every zombie, wherever it stands in
+  the lane** — the flat 12 fps across the whole 0-2 h band left a pushed-back attacker sprinting from
+  mid-lane. `urgency-approaching` / `urgency-urgent` no longer set a rate; the tier classes stay for
+  `calm`'s idle row and the fallback bob. Revisit with the final sprite sheets, continuous with lane
+  distance rather than bucketed. DECISIONS.md 2026-12-17 (one walk speed).
   - [x] Stage 2 (art task) — SUPERSEDED by Stage 2a/2b above (PixelLab atlases, 7-9 frames, CSS steps() on a child element, not 4-frame background-position). Original note: real 4-frame walk cycles × 8 categories
     as horizontal sprite sheets; code swaps the bob keyframes for `steps(4)` background-position
     cycles — the tier/speed wiring from Stage 1 carries over unchanged.

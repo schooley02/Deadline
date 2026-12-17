@@ -6,8 +6,9 @@
  *
  * Design: ALL animation state lives in CSS (css/enemyAnim.css), derived from
  * classes the game already puts on the enemy — `.enemy-at-base` -> attack,
- * `.lurker-parked` (a negative habit parked at the base) -> idle, otherwise walk, with the
- * `urgency-*` tier classes setting the walk speed and `zombie-<category>`
+ * `.lurker-parked` (a negative habit parked at the base) -> idle, otherwise walk at ONE
+ * speed wherever it stands in the lane (2026-12-17; `urgency-calm` still picks the idle
+ * row for a far-out item, but no tier sets a walk rate any more), and `zombie-<category>`
  * picking the atlas. So the only JS job is to give each enemy one child
  * element and keep its scale in sync with the enemy's box width. Category
  * swaps, overdue transitions and restores need no extra hooks.
