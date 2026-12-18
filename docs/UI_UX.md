@@ -135,6 +135,14 @@ param is present on any origin (so it can still be reached for a spot-check on t
 False for a real player on the plain Pages URL. `test/settings-view-devmode.test.js` covers the
 pure function directly.
 
+## Ledger list row: closed vs open (DESIGNED 2026-12-18, NOT BUILT)
+
+UI rework, ledger list. Mock: https://claude.ai/artifact/T8Vr27WcqgoLEenGLat1z1#artboard-RowStates. DECISIONS 2026-12-18 (ledger list row).
+- **Closed row:** name line + one details line. The details line shows ONE tag (Attacking > Working > Started > Starts > none) and a time: "Due 5:30 PM" with no tag, start then due ("6:00 - 7:00 PM") with Starts / Started, "20 min late" with Attacking. Right side: edit + check box on the name line, timer + readout on the details line. A small arrow at the end of the details line opens the details (layout A).
+- **Open details:** under the row, one open at a time, labels in the ledger margin: When, Kind, Time Logged, Goal, Move (pushback cost), Parts (sub-task rows + "+ Sub-task"), Push back, reorder arrows; habits add Streak (with the On fire / blazing tier), Best and Raids. Streak is NOT shown on the closed row.
+- **Phone:** upright uses the row + details; the popup is for landscape. Phone sizes in the mock: 74 px rows, 48 px sprite, 15 / 12 px type, 36 px tap areas (to be judged on a real phone).
+- The divider between entries is thicker and darker than the ruled line inside an entry.
+
 ## Agenda rows — mobile flex fixes (V3a, 2026-07-21)
 Agenda rows (`js/ui/agendaList.js`'s `createListItem`) were clipping off the right edge at 390px.
 Two independent flex chains needed fixing inside the `@media (max-width: 768px)` block in

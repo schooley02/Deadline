@@ -74,7 +74,7 @@ Wording: player-facing text says **Priority** / **priority slot(s)**, never "Hig
 - sw bump; wording-rule scan (no "High Priority" left in player-facing text except what Jeremy keeps).
 - Phone check: pips at 390 / 360 / 844x390 landscape (the landscape pager's Tomorrow page shows tomorrow's pips), the form label at 0 left, unmark confirm, the reset notice.
 
-## Completing a future-dated priority early (DESIGNED 2026-12-17, Jeremy; BUILT 2026-12-18, sw v476)
+## Completing a future-dated priority early (DESIGNED 2026-12-17, Jeremy; BUILT 2026-12-17, sw v476; the offer became a three-button `Dialog.choose` Today's priority / Regular task / Cancel in v477)
 
 DECISIONS 2026-12-17 (later). Came out of the Water tower live-credit fix: `State.bumpToday` always records on
 TODAY's record, so a priority finished before its due day bumps the completion day's `pri.d` and the day it was

@@ -145,6 +145,10 @@ GoalRecord { id, name, kind, period, targets: [labels], startedAt, finishedAt, p
 - **Bug found by the headless check and fixed:** the card hands goal ids over as strings, and `Goals.removeGoal` / `retireGoal` compared strictly, so Delete and Retire silently did nothing on a real device (a B1 bug, unit tests used numbers). Both use `sameId` now; regression test in `test/goalsEdit.test.js`.
 - **Verified:** Jest in a cloud clone; Chromium at 390x844, 360x780, 844x390, 1280x800: add task, delete a starter, add a linked goal, blank-name error, badge, Edit round trip, Stats row, no overflow, no console errors. Not phone-checked.
 
+## Habit badges + editable finished goals (2026-12-17, sw v479; DECISIONS 2026-12-17 "goal badges on habits + editable finished goals")
+- `GoalsPane.goalsForItem(item, activeGoals, routineId)`: a goal's linked targets (`habitDefIds`, `routineIds`) are looked up in reverse for habit rows, routine tasks and the details popup (script.js `goalRoutineIdOf`); the row badge reads "Name +N", the popup lists every goal.
+- Finished goals (the "Finished: N" roster) got an Edit button -> `js/ui/finishedGoalForm.js` (name + reward text, Delete asks first); `Goals.editRecord / removeRecord`, `State.editFinishedGoal / deleteFinishedGoal`. Not phone-checked.
+
 ## Build C as built (2026-11-05; rewards, self-reward text, starters Keep / Change / Remove, goal-slot perk rows; Sonnet, medium; sw v262)
 
 - **No XP.** Levels cap and reset with the run, so XP means nothing for a lifetime or yearly goal. A recurring goal met pays a **bonus on the points actually EARNED in the period** (`pts.earned` summed over the period's records; bonus points never feed back in): `CONFIG.GOAL_REWARDS.periodBonusPct` day 10%, week 15%, month 20%, times `1 + min(streakBonusCap 0.5, streakBonusPer 0.1 x streakAfter)`. `Goals.periodBonus` is pure. The first met period already gets +10% (streak counts the period just met).

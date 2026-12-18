@@ -11,6 +11,12 @@ Newest entry at TOP. Every session appends one entry before ending (use `/end-se
 **Watch out:** gotchas discovered this session
 ```
 
+## 2026-12-18 (later) -- Ledger list row: closed vs open DESIGNED (Opus 5 -> Fable 5.2, Claude app, design only)
+**Did:** No code. Decided what the reworked list row shows closed and open: due time on the row, one tag per row, details under the row (layout A, arrow on the details line), streak only in the details, popup = landscape only, phone sizes, thicker entry dividers. Mock board "List row: closed and open" on the UI canvas (https://claude.ai/artifact/T8Vr27WcqgoLEenGLat1z1#artboard-RowStates). Docs: DECISIONS 2026-12-18 (ledger list row), UI_UX "Ledger list row: closed vs open".
+**State:** Runs as before; no JS / CSS changed; last full-suite result stands (272 suites / 5,923).
+**Next:** PixelLab allowance resets 2026-12-19: continue the UI rework design (frame / button wear pass, top buttons, ageing the ledger paper) and Jeremy judges the phone row on a real phone. The v479 phone check from the entry below still stands.
+**Watch out:** the mock's row art is drawn in code and its generator lives only in the session workspace; the board itself is the source. Nothing here is a build spec yet: the row-body tap behaviour and the 36 px tap areas are open.
+
 ## 2026-12-17 (later still) -- Early-completion Cancel, Police station 50%, goal badges on habits, editable finished goals (Sonnet 5.5, Claude app, code)
 **Did:** (1) early-completion offer is now a three-button `Dialog.choose` (Today's priority / Regular task / Cancel); (2) `VILLAGE_DEFENSE_HELD_FRAC` 0.75 -> 0.5 (DECISIONS "Police station line"; star thresholds NOT retuned yet, watch); (3) goal badges on habit rows + popups via `GoalsPane.goalsForItem`; (4) Edit / Delete on finished goals (`js/ui/finishedGoalForm.js`). sw v479.
 **State:** full Jest green -- 272 suites / 5,923 tests. NOT checked in the real game or on a phone.
