@@ -4,6 +4,9 @@ Append-only. Newest at top. Format: date — decision — why — alternatives r
 
 ---
 
+## 2026-12-18 (row focus: tap an enemy, the list focuses its row)
+Jeremy: tapping an enemy highlights that enemy's list row and darkens / blurs the others; in phone landscape it opens a window of the row. BUILT (sw v480, Sonnet): pure `js/rowFocus.js` (`opensCard`, `isFocused`, `shouldScroll`); `syncHeroSelectionRows` toggles `.row-focus` on `.task-list-container` and scrolls the selected row to the centre once per new selection; css/heroSpotlight.css dims every other `#activeItemsList > li` (rows AND group headings), `#dayListFuture` and the Completed section (opacity .4, 1.5px blur); dimmed rows stay tappable (a tap moves the selection, Jeremy: yes). `handleEnemyClick` no longer opens the zombie card (or the family ring) except in phone landscape (`RowFocus.PHONE_LANDSCAPE_QUERY`); upright phone and desktop only select. The landscape window is STILL today's zombie card; swap it for the row-plus-details window when the ledger row is built. Not phone-checked. Test: test/rowFocus.test.js.
+
 ## 2026-12-18 (ledger list row: what shows closed vs open) -- Claude app session, Opus 5 then Fable 5.2, design only; Jeremy ("should we show start time or due time on the list row? ... explore ways to hide some of the extra info in a collapsible area at the bottom of the list row")
 
 DESIGNED, NOT BUILT. Part of the UI rework (field canvas and leather look, ledger list). Mock: board "List row: closed and open" on the UI canvas (https://claude.ai/artifact/T8Vr27WcqgoLEenGLat1z1#artboard-RowStates).

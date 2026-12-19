@@ -2104,11 +2104,21 @@ document.addEventListener('DOMContentLoaded', () => {
     // Selected row (2026-10-26): tapping a row / canvas zombie HOLDS its hero up (no 5 s timeout) and
     // outlines the row; tapping the row again, the hero or the scrim lets it go. Avatar taps do not select.
     let heroSelectedItemId = null;
+    let rowFocusScrolledId = null; // the id whose row was last scrolled into view (a re-sync must not scroll again)
     function syncHeroSelectionRows() {
         State.getActiveItems().forEach(i => {
             const el = i.listItemElement;
             if (el && el.classList) el.classList.toggle('hero-selected-list-item', heroSelectedItemId !== null && i.id === heroSelectedItemId);
         });
+        // Row focus (2026-12-18, js/rowFocus.js): the list container dims every other row while one is selected.
+        const focusBox = document.querySelector('.task-list-container');
+        if (focusBox) focusBox.classList.toggle('row-focus', RowFocus.isFocused(heroSelectedItemId));
+        if (RowFocus.shouldScroll(rowFocusScrolledId, heroSelectedItemId)) {
+            const sel = State.getActiveItems().find(i => i.id === heroSelectedItemId);
+            const row = sel && sel.listItemElement;
+            if (row && row.scrollIntoView) row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+        rowFocusScrolledId = RowFocus.isFocused(heroSelectedItemId) ? heroSelectedItemId : null;
         // The same selection outlines the enemy on the canvas (ground ring + glow), 2026-12-16.
         if (typeof EnemyRing !== 'undefined') EnemyRing.markSelected(State.getActiveItems(), heroSelectedItemId);
     }
@@ -2571,6 +2581,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (heroSelectedItemId === itemId && HeroSpotlight.getCurrentRoutineId() !== null) HeroSpotlight.dismiss();
             else spotlightHeroForItem(itemId, { hold: true });
         }
+        // Row focus (2026-12-18): upright phone and desktop only focus the list row (the selection above); the card
+        // opens in phone landscape, where the list is not beside the scene.
+        const phoneLandscape = !!(window.matchMedia && window.matchMedia(RowFocus.PHONE_LANDSCAPE_QUERY).matches);
+        if (!RowFocus.opensCard(phoneLandscape, State.isGameOver())) return;
         Popups.handleEnemyClick(itemId, popupsDeps());
         showEnemyRing(itemId);
     }

@@ -11,6 +11,9 @@ Newest entry at TOP. Every session appends one entry before ending (use `/end-se
 **Watch out:** gotchas discovered this session
 ```
 
+## 2026-12-18 (night) -- Row focus BUILT (Sonnet 5.5, Claude app)
+Did: tap an enemy -> its list row stays sharp and scrolls to centre, other rows / headings dim + blur (`js/rowFocus.js`, `.row-focus` in css/heroSpotlight.css, script.js `syncHeroSelectionRows` + `handleEnemyClick`); the zombie card now opens only in phone landscape. sw v480, test/rowFocus.test.js (5) passes, wording + no-native-dialogs green. Full Jest not run. State: NOT phone-checked; landscape window is still the old zombie card. Next: phone check (dim strength, scroll feel, canvas tap in landscape); swap the landscape card for the row window with the ledger row. Watch out: index.html / sw.js kept CRLF.
+
 ## 2026-12-18 (later) -- Ledger list row: closed vs open DESIGNED (Opus 5 -> Fable 5.2, Claude app, design only)
 **Did:** No code. Decided what the reworked list row shows closed and open: due time on the row, one tag per row, details under the row (layout A, arrow on the details line), streak only in the details, popup = landscape only, phone sizes, thicker entry dividers. Mock board "List row: closed and open" on the UI canvas (https://claude.ai/artifact/T8Vr27WcqgoLEenGLat1z1#artboard-RowStates). Docs: DECISIONS 2026-12-18 (ledger list row), UI_UX "Ledger list row: closed vs open".
 **State:** Runs as before; no JS / CSS changed; last full-suite result stands (272 suites / 5,923).

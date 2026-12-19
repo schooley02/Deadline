@@ -406,3 +406,18 @@ li.hero-selected-list-item {
         animation: ring-pulse 1s steps(4) infinite alternate;
     }
 }
+
+/* Row focus (2026-12-18, js/rowFocus.js): while an enemy is selected, every other row and group heading dims and
+   blurs; the selected row stays sharp. They stay tappable (a tap moves the selection). */
+.task-list-container.row-focus #activeItemsList > li:not(.hero-selected-list-item),
+.task-list-container.row-focus #dayListFuture,
+.task-list-container.row-focus .completed-tasks-section {
+    opacity: 0.4;
+    filter: blur(1.5px);
+    transition: opacity 160ms ease, filter 160ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+    .task-list-container.row-focus #activeItemsList > li:not(.hero-selected-list-item),
+    .task-list-container.row-focus #dayListFuture,
+    .task-list-container.row-focus .completed-tasks-section { transition: none; }
+}

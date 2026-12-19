@@ -15,7 +15,7 @@
  * edited CSS/JS) so returning users pick up the update instead of serving a
  * stale cached shell forever — the whole point of a version string here.
  */
-const CACHE_NAME = 'deadline-shell-v479';
+const CACHE_NAME = 'deadline-shell-v480';
 
 const APP_SHELL = [
     './',
@@ -132,6 +132,7 @@ const APP_SHELL = [
     'js/iceOverlay.js',
     'js/timer.js',
     'js/startedMarker.js',
+    'js/rowFocus.js',
     'js/priorityGroup.js',
     'js/enemyRing.js',
     'js/ui/timerView.js',
