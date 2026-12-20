@@ -135,6 +135,15 @@ param is present on any origin (so it can still be reached for a spot-check on t
 False for a real player on the plain Pages URL. `test/settings-view-devmode.test.js` covers the
 pure function directly.
 
+## UI rework: windows, menu and shop (DESIGNED 2026-12-19 / 20, NOT BUILT)
+
+Mocks: https://claude.ai/artifact/T8Vr27WcqgoLEenGLat1z1 (boards G4 to G13). DECISIONS 2026-12-20 (UI rework).
+- **Frames:** list = paper frame A, windows = dark frame C; no drop shadow on button text; lever switch with lamp (lever stays left); tape-and-clip clock and time slider; grime in the style of the window borders; nine-slices composed into one bitmap per element so no tile seams show.
+- **Top buttons:** two candidates (canvas + squat pouch; manila folders + case at two-thirds size). Not chosen.
+- **Folder-and-paper windows:** for the top buttons and for any tap on a building, hero or enemy. The subject is a photograph paper-clipped to the folder (polaroid with lane backdrop for heroes / enemies, uncropped art for buildings). Paper matches the list paper.
+- **Amber screen windows:** for the menu buttons. The close button is a digital button on the screen, in its top corner. Menu is an amber list with pixel icons; collapsed it is a "Menu" bar with a plus at the right (minus when open). Phone landscape: the bar is docked at the end of the time-slider row.
+- **Shop:** one grid; count shown on the Use button ("Use 1 of 2"), Buy and Use on one row; one price-rule line at the top; numbers in Atkinson Hyperlegible bold. Items that need a target (pushbacks, Habit Cheat Pass) close the shop on Use and ask the player to tap it. Rule changes this implies are listed in DECISIONS and are not built.
+
 ## Ledger list row: closed vs open (DESIGNED 2026-12-18, NOT BUILT)
 
 UI rework, ledger list. Mock: https://claude.ai/artifact/T8Vr27WcqgoLEenGLat1z1#artboard-RowStates. DECISIONS 2026-12-18 (ledger list row).

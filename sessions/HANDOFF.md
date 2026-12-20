@@ -11,6 +11,12 @@ Newest entry at TOP. Every session appends one entry before ending (use `/end-se
 **Watch out:** gotchas discovered this session
 ```
 
+## 2026-12-20 -- UI rework design: windows, top buttons, menu, shop (Fable 5.2, Claude app, design only; sessions of 2026-12-19 and 2026-12-20)
+**Did:** No code. On the UI canvas (https://claude.ai/artifact/T8Vr27WcqgoLEenGLat1z1, boards G4 to G13): PixelLab frames and buttons with seam fix and procedural grime; lever switch, tape-and-clip slider; two top-button versions (canvas + pouch, folders + case); folder-and-paper windows and paper-clipped photo dossiers for buildings / heroes / enemies; amber screen menu with pixel icons, its collapsed "Menu +" bar and where it sits in phone landscape; the Shop on the amber screen. Docs: DECISIONS 2026-12-20 (UI rework), UI_UX "UI rework: windows, menu and shop", ROADMAP (one new unchecked line).
+**State:** Runs as before; no JS / CSS / assets changed; tests NOT run this session (docs only), last full-suite result stands (272 suites / 5,923).
+**Next:** keep designing: the Stats window on the amber screen, or the phone layout of the shop. Before any build, the three proposed shop rule changes (manual pushback tokens, Habit Cheat Pass at 50, merged Skip/Sick Day) need a decision pass against ECONOMY.md and the pushback plan.
+**Watch out:** the board generators (gen2 to gen9, skin.js) live only in the session workspace; the boards are the source. The canvas page auto-saves Jeremy's hand edits, so read canvas.json before replacing it. Most boards were only checked at thumbnail size. Shop prices in the mock were read from js/config.js; the 50 for Habit Cheat Pass is a placeholder, not a tuned number.
+
 ## 2026-12-18 (night) -- Row focus BUILT (Sonnet 5.5, Claude app)
 Did: tap an enemy -> its list row stays sharp and scrolls to centre, other rows / headings dim + blur (`js/rowFocus.js`, `.row-focus` in css/heroSpotlight.css, script.js `syncHeroSelectionRows` + `handleEnemyClick`); the zombie card now opens only in phone landscape. sw v480, test/rowFocus.test.js (5) passes, wording + no-native-dialogs green. Full Jest not run. State: NOT phone-checked; landscape window is still the old zombie card. Next: phone check (dim strength, scroll feel, canvas tap in landscape); swap the landscape card for the row window with the ledger row. Watch out: index.html / sw.js kept CRLF.
 
